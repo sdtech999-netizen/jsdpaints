@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="b" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#105E9A"/>
+      <stop offset="100%" stop-color="#0A304F"/>
+    </linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FBD98D"/>
+      <stop offset="100%" stop-color="#E9A62B"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#b)"/>
+  <path d="M18 20.5l5.2 4.2L32 14l8.8 10.7 5.2-4.2-2.4 14.2H20.4L18 20.5z" fill="url(#g)"/>
+  <rect x="20.4" y="36.2" width="23.2" height="3.6" rx="1.8" fill="url(#g)"/>
+  <text x="32" y="52.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="12.5" font-weight="800" letter-spacing="1" fill="#FFFFFF">JSD</text>
+</svg>

@@ -1,0 +1,150 @@
+import Link from "next/link";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Handshake,
+  Palette,
+  Users,
+} from "lucide-react";
+import { Container } from "@/components/ui/Container";
+import { SectionHeading } from "@/components/ui/Section";
+import { Button } from "@/components/ui/Button";
+import { SafeImage } from "@/components/ui/SafeImage";
+import { siteImages } from "@/data/siteImages";
+
+const features = [
+  {
+    icon: Palette,
+    title: "Decorative paint range",
+    text: "Interior, exterior, primers, damp proof, ceiling, base and speciality categories.",
+  },
+  {
+    icon: BadgeCheck,
+    title: "Economy & premium",
+    text: "Two clearly separated product ranges for different customer requirements.",
+  },
+  {
+    icon: Handshake,
+    title: "Business support",
+    text: "Dealer, distribution, own-brand and manufacturing plan guidance.",
+  },
+  {
+    icon: Users,
+    title: "Customer-first enquiries",
+    text: "A simple route to ask about products, pricing and availability.",
+  },
+];
+
+export function WelcomeSection() {
+  return (
+    <section className="section bg-white">
+      <Container className="grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
+        <div className="relative mx-auto w-full max-w-[520px] lg:max-w-none">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-line bg-cloud shadow-card">
+            <SafeImage
+              src={siteImages.welcome.main.src}
+              alt={siteImages.welcome.main.alt}
+              fill
+              sizes="(max-width: 1024px) 90vw, 44vw"
+              className="object-cover"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
+          </div>
+
+          <div className="absolute -bottom-7 -right-3 w-[190px] overflow-hidden rounded-2xl border-4 border-white bg-white shadow-card sm:-right-6 sm:w-[220px]">
+            <div className="relative aspect-[4/3]">
+              <SafeImage
+                src={siteImages.welcome.overlay.src}
+                alt={siteImages.welcome.overlay.alt}
+                fill
+                sizes="220px"
+                className="object-cover"
+              />
+            </div>
+          </div>
+
+          <div className="absolute -left-3 top-6 rounded-2xl border border-line bg-white px-4 py-3 shadow-soft sm:-left-5">
+            <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-brand-600">
+              Established
+            </p>
+            <p className="mt-0.5 font-display text-xl font-extrabold leading-none text-ink">
+              2013
+            </p>
+            <p className="mt-1 text-[10px] font-medium text-ink-muted">
+              Chennai, Tamil Nadu
+            </p>
+          </div>
+
+          <div className="absolute bottom-8 left-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-ink backdrop-blur">
+            <Palette className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
+            Professional application
+          </div>
+        </div>
+
+        <div>
+          <SectionHeading
+            eyebrow="Welcome to JSD Paints"
+            title={
+              <>
+                A paint brand built around{" "}
+                <span className="text-brand-600">colour, capability</span> and
+                business support.
+              </>
+            }
+            description="JSD Paints is the decorative paint brand of Jaskan SD Technologies India Pvt Ltd. We offer paint products across economy and premium ranges, along with clear routes for dealers, distributors and own-brand entrepreneurs."
+          />
+
+          <div className="mt-6 space-y-4 text-sm leading-relaxed text-ink-soft sm:text-[0.95rem]">
+            <p>
+              Jaskan SD Technologies was originally established as SD
+              Technologies in Chennai in 2013 and formally incorporated under its
+              current name in October 2020. The company&apos;s broader portfolio
+              includes industrial inks, coding printers and chemicals, with
+              decorative paints forming a growing customer-facing category.
+            </p>
+            <p>
+              For customers, the focus is straightforward: a readable product
+              range, pack sizes that suit real projects, and a team that can
+              answer product and availability questions. For entrepreneurs, the
+              focus is on transparent plan information, documented scope and a
+              written quotation.
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            {features.map((feature) => (
+              <div
+                key={feature.title}
+                className="flex items-start gap-3 rounded-2xl border border-line bg-white p-3.5 shadow-sm"
+              >
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                  <feature.icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-ink">{feature.title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-ink-soft">
+                    {feature.text}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button href="/about" variant="primary" size="md">
+              About JSD Paints
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            <Link
+              href="/contact"
+              className="inline-flex h-11 items-center gap-1 px-2 text-sm font-semibold text-brand-700 hover:underline"
+            >
+              Talk to our team
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </Container>
+    </section>
+  );
+}
