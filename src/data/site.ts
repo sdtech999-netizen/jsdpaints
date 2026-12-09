@@ -9,7 +9,10 @@
 
 const envSiteUrl =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-  "https://www.sd-techs.com";
+  "https://jsdpaints.com";
+
+/** Host name only, e.g. "jsdpaints.com". Used for display text. */
+export const siteDomain = new URL(envSiteUrl).host.replace(/^www\./, "");
 
 export const site = {
   name: "JSD Paints",
@@ -58,7 +61,6 @@ export const site = {
    * when management supplies the official handles.
    */
   social: [] as { label: string; href: string }[],
-  enquiryEndpoint: process.env.NEXT_PUBLIC_ENQUIRY_ENDPOINT || "",
   nav: [
     { label: "Home", href: "/" },
     { label: "About Us", href: "/about" },

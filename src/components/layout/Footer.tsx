@@ -10,7 +10,7 @@ import {
 import { Logo } from "@/components/ui/Logo";
 import { plans } from "@/data/plans";
 import { productCategories } from "@/data/products";
-import { site, addressLines, googleMapsUrl } from "@/data/site";
+import { site, siteDomain, addressLines, googleMapsUrl } from "@/data/site";
 
 export function Footer() {
   return (
@@ -108,6 +108,11 @@ export function Footer() {
                   Contact Us
                 </Link>
               </li>
+              <li>
+                <Link href="/privacy-policy" className="text-sm text-ink-soft hover:text-brand-700">
+                  Privacy notice
+                </Link>
+              </li>
             </ul>
           </div>
 
@@ -159,7 +164,7 @@ export function Footer() {
                 href={site.url}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700"
               >
-                www.sd-techs.com
+                {siteDomain}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             </div>

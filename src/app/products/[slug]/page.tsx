@@ -22,6 +22,7 @@ import {
   getProduct,
   lowestPrice,
   priceRange,
+  productSpecs,
   products,
   rangeLabels,
   relatedProducts,
@@ -29,6 +30,8 @@ import {
 import { site } from "@/data/site";
 import { siteImages } from "@/data/siteImages";
 import { formatINR, whatsappLink } from "@/lib/utils";
+import { JsonLd } from "@/components/ui/JsonLd";
+import { ViewContentTracker } from "@/components/analytics/ViewContentTracker";
 
 export function generateStaticParams() {
   return products.map((product) => ({ slug: product.slug }));
@@ -76,13 +79,17 @@ export default async function ProductPage({
     `Hello JSD Paints, I would like to enquire about ${product.name}. Please share current pricing and availability.`,
   );
 
+  const specs = productSpecs(product);
+
+  // Only attach an image that actually depicts this product. Illustrative
+  // visuals and the generic hero are not valid Product images.
   const productSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.summary,
     category: category?.name,
-    image: product.image ? `${site.url}${product.image}` : `${site.url}${siteImages.og.src}`,
+    ...(product.image ? { image: `${site.url}${product.image}` } : {}),
     brand: { "@type": "Brand", name: "JSD Paints" },
     manufacturer: {
       "@type": "Organization",
@@ -102,21 +109,6 @@ export default async function ProductPage({
           },
         }
       : {}),
-  };
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: site.url },
-      { "@type": "ListItem", position: 2, name: "Products", item: `${site.url}/products` },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: product.name,
-        item: `${site.url}/products/${product.slug}`,
-      },
-    ],
   };
 
   return (
@@ -324,37 +316,88 @@ export default async function ProductPage({
                 </p>
               </div>
 
-              <div className="rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6">
-                <h2 className="font-display text-xl font-bold text-ink">
-                  Technical information
-                </h2>
+              <div className="rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6" id="specifications">
+                <h2 className="font-display text-xl font-bold text-ink">Product specifications</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                  Technical values are not published on this website because they
-                  have not been verified for every pack and batch. Please request
-                  the current technical data sheet before application.
+                  Values below come from the JSD catalogue. Coverage, drying time and
+                  technical values are not published here because they are not verified
+                  for every pack and batch. Check the pack label or the current Technical
+                  Data Sheet before you start work.
                 </p>
-                <dl className="mt-4 grid gap-3 sm:grid-cols-2">
+                <dl className="mt-4 divide-y divide-line/70 rounded-2xl border border-line">
                   {[
-                    ["Coverage", "Refer to pack label"],
-                    ["Drying time", "Refer to pack label"],
-                    ["Application method", "Confirm with JSD"],
-                    ["Warranty", "5-year company warranty*"],
+                    ["Product type", product.type],
+                    ["Range", product.range === "none" ? "Enquiry only" : rangeLabels[product.range]],
+                    ["Interior / exterior suitability", specs.suitability],
+                    ["Available finishes", specs.finishes],
+                    ["Pack sizes", product.packs.map((pack) => pack.size).join(", ")],
+                    ["Coverage", specs.coverage],
+                    ["Drying time", specs.dryingTime],
+                    ["Warranty", "5-year company warranty, as stated on the current JSD price list*"],
                   ].map(([label, value]) => (
-                    <div key={label} className="rounded-xl bg-[#F9FBFD] px-3.5 py-3">
-                      <dt className="text-[10px] font-bold uppercase tracking-wider text-ink-muted">
-                        {label}
-                      </dt>
-                      <dd className="mt-0.5 text-sm font-semibold text-ink">{value}</dd>
+                    <div key={label} className="grid gap-1 px-4 py-3 sm:grid-cols-[210px_1fr] sm:gap-4">
+                      <dt className="text-xs font-semibold text-ink-muted">{label}</dt>
+                      <dd className="text-sm font-semibold text-ink">{value}</dd>
                     </div>
                   ))}
                 </dl>
+                <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
+                  *Confirm product-wise warranty coverage and conditions with the JSD team.
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-line bg-white p-5 shadow-sm sm:p-6" id="application">
+                <h2 className="font-display text-xl font-bold text-ink">Application instructions</h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                  <strong className="font-semibold text-ink">Intended use: </strong>
+                  {specs.applicationNote}
+                </p>
+                <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-ink-soft marker:font-bold marker:text-brand-600">
+                  <li>Read the pack label and the current Technical Data Sheet before you open the pack.</li>
+                  <li>Prepare the surface: clean, repair cracks, and let it dry fully.</li>
+                  <li>Apply a primer where the product or the job calls for one.</li>
+                  <li>Stir thoroughly. Apply in thin, even coats and allow each coat to dry before the next.</li>
+                  <li>Follow any dilution, recoating and ventilation instructions on the label.</li>
+                </ol>
+                <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
+                  These are general painting steps, not product-specific instructions. The pack label and the TDS
+                  take priority.
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-line bg-cloud p-5 sm:p-6" id="documents">
+                <h2 className="font-display text-xl font-bold text-ink">Technical and safety documents</h2>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">{specs.technicalData}</p>
+                <p className="mt-2 text-sm leading-relaxed text-ink-soft">
+                  A Safety Data Sheet (SDS) is available on request for products where one applies. Ask the team
+                  for the current document for {product.name}.
+                </p>
+                <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                  <a
+                    href={whatsappLink(
+                      site.whatsapp.number,
+                      `Hello JSD Paints, please send the current Technical Data Sheet (TDS) and Safety Data Sheet (SDS), if applicable, for ${product.name}.`,
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-white px-4 text-xs font-semibold text-ink ring-1 ring-line transition-colors hover:bg-mist"
+                  >
+                    Request TDS / SDS on WhatsApp
+                  </a>
+                  <a
+                    href="#enquire-product"
+                    className="inline-flex h-10 items-center justify-center rounded-full bg-brand-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
+                  >
+                    Request by enquiry form
+                  </a>
+                </div>
               </div>
             </div>
 
-            <div className="lg:sticky lg:top-28 lg:self-start">
+            <div className="lg:sticky lg:top-28 lg:self-start scroll-mt-28" id="enquire-product">
               <EnquiryForm
                 variant="product"
-                defaultCategory={category?.name ?? ""}
+                productSlug={product.slug}
                 productName={product.name}
                 title="Enquire about this product"
                 description="Send your requirement for current pricing, pack sizes and availability."
@@ -393,14 +436,8 @@ export default async function ProductPage({
         </section>
       ) : null}
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
-      />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
-      />
+      <JsonLd data={productSchema} />
+      <ViewContentTracker contentType="product" contentId={product.slug} contentName={product.name} />
     </>
   );
 }

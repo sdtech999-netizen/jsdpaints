@@ -3,7 +3,7 @@ import { site } from "@/data/site";
 
 export function FloatingContact() {
   return (
-    <div className="fixed bottom-5 right-4 z-40 flex flex-col items-end gap-2.5 sm:bottom-6 sm:right-6">
+    <div className="fixed bottom-5 right-4 z-40 hidden flex-col items-end gap-2.5 sm:flex sm:bottom-6 sm:right-6">
       <a
         href={`tel:${site.phones[0].tel}`}
         aria-label={`Call JSD Paints on ${site.phones[0].display}`}

@@ -7,8 +7,13 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { blogDisclaimer, blogPosts, getPost } from "@/data/blog";
+import { getProduct } from "@/data/products";
+import { getPlan } from "@/data/plans";
 import { site } from "@/data/site";
-import { formatDate } from "@/lib/utils";
+import { formatDate, whatsappLink } from "@/lib/utils";
+import { FaqAccordion } from "@/components/ui/FaqAccordion";
+import { JsonLd } from "@/components/ui/JsonLd";
+import { MessageCircle, Phone } from "lucide-react";
 
 export function generateStaticParams() {
   return blogPosts.map((post) => ({ slug: post.slug }));
@@ -47,9 +52,26 @@ export default async function BlogPostPage({
   const post = getPost(slug);
   if (!post) notFound();
 
+  // Related articles: same category first, then the rest, newest first.
   const related = blogPosts
     .filter((item) => item.slug !== post.slug)
+    .sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category) || b.date.localeCompare(a.date))
     .slice(0, 3);
+
+  const products = (post.productLinks ?? []).map((slug) => getProduct(slug)).filter((item) => item !== undefined);
+  const plans = (post.planLinks ?? []).map((slug) => getPlan(slug)).filter((item) => item !== undefined);
+
+  const faqSchema = post.faqs?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: post.faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      }
+    : null;
 
   const articleSchema = {
     "@context": "https://schema.org",
@@ -140,6 +162,34 @@ export default async function BlogPostPage({
           </article>
 
           <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">
+            <div className="rounded-2xl border border-brand-100 bg-brand-50/60 p-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">Need advice?</p>
+              <h2 className="mt-1.5 font-display text-lg font-bold text-ink">Ask the JSD team</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">
+                Tell us your surface, room or project and we will recommend the product or plan to look at.
+              </p>
+              <div className="mt-3 flex flex-col gap-2">
+                <Button href="/contact#enquire-form" variant="primary" size="md" className="w-full">
+                  Send an enquiry
+                </Button>
+                <a
+                  href={whatsappLink(site.whatsapp.number, `Hello JSD Paints, I read "${post.title}" and have a question.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-emerald-600 text-sm font-semibold text-white hover:bg-emerald-700"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  WhatsApp us
+                </a>
+                <a
+                  href={`tel:${site.phones[0].tel}`}
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full text-sm font-semibold text-brand-700 hover:underline"
+                >
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                  Call {site.phones[0].display}
+                </a>
+              </div>
+            </div>
             <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-brand-600">
                 Need a product?
@@ -178,6 +228,68 @@ export default async function BlogPostPage({
           </aside>
         </Container>
       </section>
+
+      {post.faqs?.length || products.length || plans.length ? (
+        <section className="section-tight bg-white">
+          <Container className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
+            <div className="min-w-0">
+              {post.faqs?.length ? (
+                <>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">Questions</p>
+                  <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-ink">
+                    Frequently asked questions
+                  </h2>
+                  <div className="mt-6">
+                    <FaqAccordion items={post.faqs} />
+                  </div>
+                </>
+              ) : null}
+            </div>
+            <div className="min-w-0 space-y-5">
+              {products.length ? (
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">Products mentioned</p>
+                  <ul className="mt-3 space-y-3">
+                    {products.map((product) => (
+                      <li key={product.slug} className="rounded-2xl border border-line bg-white p-3 shadow-sm">
+                        <p className="text-sm font-bold text-ink">{product.name}</p>
+                        <p className="mt-1 text-xs text-ink-soft">{product.summary}</p>
+                        <Link
+                          href={`/products/${product.slug}`}
+                          className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline"
+                        >
+                          View details and pack sizes
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {plans.length ? (
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">Business plans mentioned</p>
+                  <ul className="mt-3 space-y-2">
+                    {plans.map((plan) => (
+                      <li key={plan.slug}>
+                        <Link
+                          href={`/business-opportunities/${plan.slug}`}
+                          className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-white p-3 text-sm font-semibold text-ink shadow-sm hover:border-brand-200"
+                        >
+                          <span>
+                            {plan.code} · {plan.name}
+                          </span>
+                          <ArrowRight className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          </Container>
+        </section>
+      ) : null}
 
       <section className="section-tight bg-[#F7FAFD]">
         <Container>
@@ -229,10 +341,8 @@ export default async function BlogPostPage({
         </Container>
       </section>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleSchema) }}
-      />
+      <JsonLd data={articleSchema} />
+      {faqSchema ? <JsonLd data={faqSchema} /> : null}
     </>
   );
 }

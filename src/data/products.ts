@@ -584,6 +584,73 @@ export function relatedProducts(product: Product, limit = 3) {
     .slice(0, limit);
 }
 
+/**
+ * Structured specification fields shown on product pages.
+ *
+ * Only values that can be derived from the supplied catalogue are returned.
+ * Coverage, drying time and technical values are never guessed: they are
+ * flagged "Refer to pack label" or "Confirm with JSD" until verified data is
+ * supplied for each pack.
+ */
+export interface ProductSpecs {
+  suitability: string;
+  finishes: string;
+  coverage: string;
+  dryingTime: string;
+  technicalData: string;
+  applicationNote: string;
+}
+
+const CONFIRM = "Confirm with JSD";
+const LABEL = "Refer to pack label";
+
+export function productSpecs(product: Product): ProductSpecs {
+  const name = product.name.toLowerCase();
+  let suitability = CONFIRM;
+  switch (product.category) {
+    case "interior-paints":
+      suitability = "Interior walls";
+      break;
+    case "exterior-paints":
+      suitability = "Exterior walls";
+      break;
+    case "primers":
+      suitability = name.includes("exterior") ? "Exterior surfaces (preparatory primer)" : "Interior surfaces (preparatory primer)";
+      break;
+    case "ceiling-paints":
+      suitability = "Interior ceilings";
+      break;
+    case "glossy-matte-finishes":
+      suitability = "Interior walls and surfaces";
+      break;
+    case "damp-proof-waterproofing":
+      suitability = product.slug === "hydrolock-301"
+        ? "Terraces, roofs, wet areas and sumps (per pack directions)"
+        : "Terraces, roofs and damp-prone walls";
+      break;
+    case "base-paints":
+      suitability = "Paint shop tinting setup (base component, not a finishing coat)";
+      break;
+    case "speciality-coatings":
+      suitability = product.slug === "floor-paint-matt-economy" ? "Floor surfaces (confirm use with JSD)" : CONFIRM;
+      break;
+  }
+
+  let finishes = CONFIRM;
+  if (name.includes("matte") && name.includes("ceiling")) finishes = "Matte (low sheen, ceiling)";
+  else if (name.includes("glossy")) finishes = "Glossy (shining)";
+  else if (name.includes("floor")) finishes = "Matt";
+
+  return {
+    suitability,
+    finishes,
+    coverage: LABEL,
+    dryingTime: LABEL,
+    technicalData: "Request the current Technical Data Sheet (TDS) before application. Values are confirmed per pack and batch.",
+    applicationNote: product.application,
+  };
+}
+
 export function lowestPrice(product: Product) {
   const prices = product.packs
     .map((pack) => pack.price)

@@ -4,6 +4,10 @@ import { plans } from "@/data/plans";
 import { products } from "@/data/products";
 import { site } from "@/data/site";
 
+/**
+ * Sitemap built from the same data as the pages, so new products, plans and
+ * articles appear automatically. Admin and API routes are excluded.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const staticRoutes: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" }[] = [
@@ -14,6 +18,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/gallery", priority: 0.6, changeFrequency: "monthly" },
     { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
     { path: "/contact", priority: 0.8, changeFrequency: "monthly" },
+    { path: "/privacy-policy", priority: 0.3, changeFrequency: "monthly" },
   ];
 
   return [
@@ -39,7 +44,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${site.url}/blog/${post.slug}`,
       lastModified: new Date(post.date),
       changeFrequency: "monthly" as const,
-      priority: 0.5,
+      priority: 0.6,
     })),
   ];
 }

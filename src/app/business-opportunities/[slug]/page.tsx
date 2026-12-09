@@ -29,6 +29,8 @@ import { getPlan, plans, planDisclaimer } from "@/data/plans";
 import { siteImages } from "@/data/siteImages";
 import { site } from "@/data/site";
 import { formatINR, whatsappLink } from "@/lib/utils";
+import { JsonLd } from "@/components/ui/JsonLd";
+import { ViewContentTracker } from "@/components/analytics/ViewContentTracker";
 
 export function generateStaticParams() {
   return plans.map((plan) => ({ slug: plan.slug }));
@@ -486,8 +488,8 @@ export default async function PlanPage({
             </div>
           </div>
           <EnquiryForm
-            variant="franchise"
-            defaultPlan={plan.slug}
+            variant="business"
+            defaultPlanSlug={plan.slug}
             title={`Enquire about ${plan.code}`}
             description="The plan is pre-selected for this enquiry. You can change it before submitting."
           />
@@ -522,10 +524,8 @@ export default async function PlanPage({
         </Container>
       </section>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+      <JsonLd data={faqSchema} />
+      <ViewContentTracker contentType="business_plan" contentId={plan.slug} contentName={`${plan.code} ${plan.name}`} />
     </>
   );
 }

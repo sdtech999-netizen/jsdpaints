@@ -32,6 +32,10 @@ yarn-error.log*
 .env*
 !.env.example
 
+# lead data (contains personal information) and other local jsonl stores
+/data/
+*.jsonl
+
 # vercel
 .vercel
 

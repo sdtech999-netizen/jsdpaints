@@ -3,12 +3,16 @@ import Link from "next/link";
 import {
   AlertTriangle,
   ArrowRight,
+  Building2,
   Check,
   Factory,
   Handshake,
   Info,
+  MessageCircle,
   Store,
+  Truck,
   TrendingUp,
+  UserRound,
 } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -19,7 +23,46 @@ import { PlanCard } from "@/components/business/PlanCard";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { plans, planDisclaimer } from "@/data/plans";
 import { site } from "@/data/site";
-import { formatINR } from "@/lib/utils";
+import { formatINR, whatsappLink } from "@/lib/utils";
+import { JsonLd } from "@/components/ui/JsonLd";
+
+const audiences = [
+  {
+    icon: UserRound,
+    title: "Entrepreneurs",
+    text: "Starting a paint business from scratch and want a clear, low-risk first step.",
+    plan: "plan-d-paint-starter-business",
+    planLabel: "Plan D · Starter Business",
+  },
+  {
+    icon: Handshake,
+    title: "Paint dealers",
+    text: "Already trading paint and want own-brand buckets with ready-stock supply.",
+    plan: "plan-c-paint-trading-business",
+    planLabel: "Plan C · Trading Business",
+  },
+  {
+    icon: Truck,
+    title: "Distributors",
+    text: "Supply a local network of shops and contractors and need terms and territory discussed.",
+    plan: "plan-c-paint-trading-business",
+    planLabel: "Plan C · Trading Business",
+  },
+  {
+    icon: Store,
+    title: "Retailers",
+    text: "Run a hardware or general store and want to add an own-brand paint counter.",
+    plan: "plan-d-paint-starter-business",
+    planLabel: "Plan D · Starter Business",
+  },
+  {
+    icon: Building2,
+    title: "Existing paint shop owners",
+    text: "Want to upgrade to an own-brand shop with in-store colour tinting.",
+    plan: "plan-b-own-brand-paint-shop",
+    planLabel: "Plan B · Own Brand Paint Shop",
+  },
+] as const;
 
 export const metadata: Metadata = {
   title: "Business Opportunities — Paint Trading, Shop & Manufacturing",
@@ -85,7 +128,7 @@ const generalFaqs = [
   {
     question: "What happens after I submit an enquiry?",
     answer:
-      "Your details are prepared as a WhatsApp message to the JSD team. The team can then discuss the plan, confirm current scope and share the next steps. Nothing is automatically purchased through this website.",
+      "The form saves your enquiry and shows a reference number once it is confirmed. The JSD team then contacts you on the number you provided to discuss the plan, confirm current scope and share next steps. Nothing is purchased through this website.",
   },
 ];
 
@@ -134,6 +177,24 @@ export default function BusinessOpportunitiesPage() {
                   From {formatINR(99000)}
                 </span>
               </div>
+              <div className="mt-7 flex flex-col gap-2 sm:flex-row">
+                <Button href="#enquire" variant="primary" size="lg">
+                  Request a plan discussion
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+                <a
+                  href={whatsappLink(
+                    site.whatsapp.number,
+                    "Hello JSD Paints, I am interested in the paint business opportunities. Please share the current details.",
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 text-base font-semibold text-white transition-colors hover:bg-emerald-700"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  Chat on WhatsApp
+                </a>
+              </div>
             </div>
 
             <div className="rounded-3xl border border-sun-200 bg-white p-5 shadow-soft">
@@ -158,6 +219,39 @@ export default function BusinessOpportunitiesPage() {
               </Link>
             </div>
           </div>
+        </Container>
+      </section>
+
+      <section className="section-tight bg-white" aria-labelledby="audiences-heading">
+        <Container>
+          <SectionHeading
+            eyebrow="Who it is for"
+            title={
+              <>
+                <span id="audiences-heading">Choose the route that fits how you</span>{" "}
+                <span className="text-brand-600">want to sell.</span>
+              </>
+            }
+            description="Five typical starting points. Each one points to the plan most often considered for it. Suitability is confirmed in the discussion."
+          />
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {audiences.map((audience) => (
+              <li key={audience.title} className="flex flex-col rounded-2xl border border-line bg-white p-5 shadow-sm">
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                  <audience.icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-3 text-sm font-bold text-ink">{audience.title}</h3>
+                <p className="mt-1.5 flex-1 text-xs leading-relaxed text-ink-soft">{audience.text}</p>
+                <Link
+                  href={`/business-opportunities/${audience.plan}`}
+                  className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline"
+                >
+                  {audience.planLabel}
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </Container>
       </section>
 
@@ -284,11 +378,46 @@ export default function BusinessOpportunitiesPage() {
             </div>
 
             <EnquiryForm
-              variant="franchise"
+              variant="business"
               title="Request a business plan discussion"
               description="Share a few details and the team will respond with current plan information and a written quotation."
             />
           </div>
+        </Container>
+      </section>
+
+      <section className="section-tight bg-cloud" id="dealers">
+        <Container className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+          <div>
+            <SectionHeading
+              eyebrow="Dealers & distributors"
+              title={
+                <>
+                  Supply paint to your <span className="text-brand-600">network.</span>
+                </>
+              }
+              description="Already selling paint or supplying shops and contractors? Tell us about your business and the volume you handle. We will discuss dealer and distribution terms, territory and the products you want to stock."
+            />
+            <ul className="mt-6 space-y-2.5 text-sm text-ink-soft">
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+                Economy and premium ranges, with pack sizes from 1L to 20L
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+                Own-brand options are available under Plan C and Plan B
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+                Terms, GST, freight and minimum order quantities are confirmed in writing
+              </li>
+            </ul>
+          </div>
+          <EnquiryForm
+            variant="dealer"
+            title="Dealer & distributor enquiry"
+            description="Share your business details. The team will respond with dealer terms and a written quotation."
+          />
         </Container>
       </section>
 
@@ -338,10 +467,7 @@ export default function BusinessOpportunitiesPage() {
         </Container>
       </section>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
-      />
+        <JsonLd data={faqSchema} />
     </>
   );
 }

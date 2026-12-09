@@ -4,8 +4,12 @@ import "./globals.css";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
+import { MobileActionBar } from "@/components/layout/MobileActionBar";
+import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
+import { ConsentBanner } from "@/components/analytics/ConsentBanner";
 import { site, fullAddress } from "@/data/site";
 import { siteImages } from "@/data/siteImages";
+import { JsonLd } from "@/components/ui/JsonLd";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -143,7 +147,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-IN" className={`${inter.variable} ${jakarta.variable}`}>
-      <body className="font-sans">
+      <body className="font-sans pb-16 sm:pb-0">
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-brand-600 focus:px-5 focus:py-3 focus:text-sm focus:font-semibold focus:text-white"
@@ -154,15 +158,12 @@ export default function RootLayout({
         <main id="main-content">{children}</main>
         <Footer />
         <FloatingContact />
+        <MobileActionBar />
+        <ConsentBanner />
+        <AnalyticsProvider />
         <span className="sr-only">{fullAddress}</span>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-        />
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteSchema) }}
-        />
+        <JsonLd data={organizationSchema} />
+        <JsonLd data={websiteSchema} />
       </body>
     </html>
   );

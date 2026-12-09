@@ -13,7 +13,7 @@ import { Container } from "@/components/ui/Container";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
-import { site, addressLines, fullAddress, googleMapsUrl } from "@/data/site";
+import { site, siteDomain, addressLines, fullAddress, googleMapsUrl } from "@/data/site";
 import { whatsappLink } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -151,7 +151,7 @@ export default function ContactPage() {
                       href={site.url}
                       className="font-semibold text-brand-700 hover:underline"
                     >
-                      sd-techs.com
+                      {siteDomain}
                     </a>
                   </dd>
                 </div>
@@ -202,17 +202,19 @@ export default function ContactPage() {
 
             <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-brand-50/70 p-4 text-[11px] leading-relaxed text-brand-900">
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-              Enquiries from this website are prepared as WhatsApp messages. They
-              are not stored on this website unless a CRM endpoint is configured by
-              the company.
+              Your enquiry is confirmed as received only when the form shows a
+              reference number. WhatsApp and phone calls are separate options and
+              are not counted as a submitted enquiry.
             </div>
           </div>
 
-          <EnquiryForm
-            variant="contact"
-            title="Send an enquiry"
-            description="Complete the form and press submit. Your details will be prepared as a WhatsApp message to the JSD team."
-          />
+          <div id="enquire-form" className="scroll-mt-28">
+            <EnquiryForm
+              variant="general"
+              title="Send an enquiry"
+              description="Tell us what you need. The JSD team will follow up on the phone number you provide."
+            />
+          </div>
         </Container>
       </section>
 
