@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/server/prisma";
 import { cleanText } from "@/lib/leads/schema";
 import { site } from "@/data/site";
+import { safeDbRead } from "./errors";
 
 export interface PhoneSetting {
   label: string;
@@ -76,7 +77,11 @@ export async function getStoredSettings(): Promise<PublicSettings | null> {
 }
 
 export async function getPublicSettings(): Promise<PublicSettings> {
-  return (await getStoredSettings()) ?? defaults();
+  return safeDbRead(
+    "settings.public",
+    async () => (await getStoredSettings()) ?? defaults(),
+    () => defaults(),
+  );
 }
 
 export function normalizeSettings(raw: unknown): PublicSettings {

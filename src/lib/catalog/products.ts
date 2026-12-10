@@ -12,6 +12,15 @@ import {
   type ProductListView,
   type RangeKey,
 } from "./types";
+import { safeDbRead } from "./errors";
+import {
+  staticFeaturedProducts,
+  staticProductBySlug,
+  staticProductList,
+  staticProductSlugs,
+  staticProductsByCategory,
+  staticRelatedProducts,
+} from "./fallback";
 
 const listInclude = {
   primaryCategory: { select: { slug: true, name: true } },
@@ -76,83 +85,136 @@ function toDetail(p: DetailPayload): ProductDetailView {
 const publishOrder: Prisma.ProductOrderByWithRelationInput[] = [{ sortOrder: "asc" }, { name: "asc" }];
 
 export async function getPublishedProducts(): Promise<ProductListView[]> {
-  const rows = await prisma.product.findMany({
-    where: { status: "PUBLISHED" },
-    include: listInclude,
-    orderBy: publishOrder,
-  });
-  return rows.map(toList);
+  return safeDbRead(
+    "products.list",
+    async () => {
+      const rows = await prisma.product.findMany({
+        where: { status: "PUBLISHED" },
+        include: listInclude,
+        orderBy: publishOrder,
+      });
+      return rows.map(toList);
+    },
+    () => staticProductList(),
+  );
 }
 
 export async function getFeaturedProducts(limit = 6): Promise<ProductListView[]> {
-  const rows = await prisma.product.findMany({
-    where: { status: "PUBLISHED", isFeatured: true },
-    include: listInclude,
-    orderBy: publishOrder,
-    take: limit,
-  });
-  return rows.map(toList);
+  return safeDbRead(
+    "products.featured",
+    async () => {
+      const rows = await prisma.product.findMany({
+        where: { status: "PUBLISHED", isFeatured: true },
+        include: listInclude,
+        orderBy: publishOrder,
+        take: limit,
+      });
+      return rows.map(toList);
+    },
+    () => staticFeaturedProducts(limit),
+  );
 }
 
 export async function getPublishedProductSlugs(): Promise<string[]> {
-  const rows = await prisma.product.findMany({ where: { status: "PUBLISHED" }, select: { slug: true } });
-  return rows.map((row) => row.slug);
+  return safeDbRead(
+    "products.slugs",
+    async () => {
+      const rows = await prisma.product.findMany({ where: { status: "PUBLISHED" }, select: { slug: true } });
+      return rows.map((row) => row.slug);
+    },
+    () => staticProductSlugs(),
+  );
 }
 
 export async function countPublishedProducts(): Promise<number> {
-  return prisma.product.count({ where: { status: "PUBLISHED" } });
+  return safeDbRead(
+    "products.count",
+    () => prisma.product.count({ where: { status: "PUBLISHED" } }),
+    () => staticProductList().length,
+  );
 }
 
 export async function getProductBySlug(slug: string): Promise<ProductDetailView | null> {
-  const row = await prisma.product.findFirst({
-    where: { slug, status: "PUBLISHED" },
-    include: detailInclude,
-  });
-  return row ? toDetail(row) : null;
+  return safeDbRead(
+    "products.bySlug",
+    async () => {
+      const row = await prisma.product.findFirst({
+        where: { slug, status: "PUBLISHED" },
+        include: detailInclude,
+      });
+      return row ? toDetail(row) : null;
+    },
+    () => staticProductBySlug(slug),
+  );
 }
 
 export async function getProductsByCategory(categorySlug: string): Promise<ProductListView[]> {
-  const rows = await prisma.product.findMany({
-    where: { status: "PUBLISHED", categories: { some: { category: { slug: categorySlug } } } },
-    include: listInclude,
-    orderBy: publishOrder,
-  });
-  return rows.map(toList);
-}
-
-export async function getRelatedProducts(
-  productSlug: string,
-  categoryIds: string[],
-  limit = 3,
-): Promise<ProductListView[]> {
-  if (!categoryIds.length) return [];
-  const rows = await prisma.product.findMany({
-    where: {
-      status: "PUBLISHED",
-      slug: { not: productSlug },
-      categories: { some: { categoryId: { in: categoryIds } } },
+  return safeDbRead(
+    "products.byCategory",
+    async () => {
+      const rows = await prisma.product.findMany({
+        where: { status: "PUBLISHED", categories: { some: { category: { slug: categorySlug } } } },
+        include: listInclude,
+        orderBy: publishOrder,
+      });
+      return rows.map(toList);
     },
-    include: listInclude,
-    orderBy: publishOrder,
-    take: limit,
-  });
-  return rows.map(toList);
+    () => staticProductsByCategory(categorySlug),
+  );
 }
 
-/** Category ids for a product (used for related-product queries). */
+export async function getRelatedProducts(productSlug: string, limit = 3): Promise<ProductListView[]> {
+  return safeDbRead(
+    "products.related",
+    async () => {
+      const row = await prisma.product.findFirst({
+        where: { slug: productSlug },
+        select: { primaryCategoryId: true, categories: { select: { categoryId: true } } },
+      });
+      if (!row) return [];
+      const ids = new Set<string>(row.categories.map((link) => link.categoryId));
+      if (row.primaryCategoryId) ids.add(row.primaryCategoryId);
+      if (!ids.size) return [];
+      const rows = await prisma.product.findMany({
+        where: {
+          status: "PUBLISHED",
+          slug: { not: productSlug },
+          categories: { some: { categoryId: { in: [...ids] } } },
+        },
+        include: listInclude,
+        orderBy: publishOrder,
+        take: limit,
+      });
+      return rows.map(toList);
+    },
+    () => staticRelatedProducts(productSlug, limit),
+  );
+}
+
+/** Category ids for a product. Kept for compatibility; returns [] if unavailable. */
 export async function getProductCategoryIds(slug: string): Promise<string[]> {
-  const row = await prisma.product.findFirst({
-    where: { slug },
-    select: { primaryCategoryId: true, categories: { select: { categoryId: true } } },
-  });
-  if (!row) return [];
-  const ids = new Set<string>(row.categories.map((link) => link.categoryId));
-  if (row.primaryCategoryId) ids.add(row.primaryCategoryId);
-  return [...ids];
+  return safeDbRead(
+    "products.categoryIds",
+    async () => {
+      const row = await prisma.product.findFirst({
+        where: { slug },
+        select: { primaryCategoryId: true, categories: { select: { categoryId: true } } },
+      });
+      if (!row) return [];
+      const ids = new Set<string>(row.categories.map((link) => link.categoryId));
+      if (row.primaryCategoryId) ids.add(row.primaryCategoryId);
+      return [...ids];
+    },
+    () => [],
+  );
 }
 
 export async function getSlugRedirect(slug: string) {
-  return prisma.slugRedirect.findUnique({ where: { oldSlug: slug } });
+  return safeDbRead(
+    "slug.redirect",
+    () => prisma.slugRedirect.findUnique({ where: { oldSlug: slug } }),
+    () => null,
+  );
 }
 
 // ---------------------------------------------------------------- admin reads

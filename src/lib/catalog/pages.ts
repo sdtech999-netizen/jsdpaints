@@ -2,6 +2,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/server/prisma";
 import { normalizeBlocks, type PageBlock } from "@/lib/content/blocks";
+import { safeDbRead } from "./errors";
 
 export interface PageAdmin {
   id: string;
@@ -55,19 +56,29 @@ export async function getPageForAdmin(id: string): Promise<PageAdmin | null> {
 }
 
 export async function getPublishedPageBySlug(slug: string): Promise<PagePublic | null> {
-  const row = await prisma.page.findFirst({ where: { slug, status: "PUBLISHED" } });
-  if (!row) return null;
-  return {
-    slug: row.slug,
-    title: row.title,
-    blocks: normalizeBlocks(row.blocks),
-    seoTitle: row.seoTitle,
-    seoDescription: row.seoDescription,
-  };
+  return safeDbRead(
+    "pages.bySlug",
+    async () => {
+      const row = await prisma.page.findFirst({ where: { slug, status: "PUBLISHED" } });
+      if (!row) return null;
+      return {
+        slug: row.slug,
+        title: row.title,
+        blocks: normalizeBlocks(row.blocks),
+        seoTitle: row.seoTitle,
+        seoDescription: row.seoDescription,
+      };
+    },
+    () => null,
+  );
 }
 
 export async function getPageSlugRedirect(slug: string) {
-  return prisma.slugRedirect.findUnique({ where: { oldSlug: slug } });
+  return safeDbRead(
+    "pages.redirect",
+    () => prisma.slugRedirect.findUnique({ where: { oldSlug: slug } }),
+    () => null,
+  );
 }
 
 export async function getPageCounts() {
@@ -81,5 +92,9 @@ export async function getPageCounts() {
 }
 
 export async function getPublishedPagesForSitemap(): Promise<{ slug: string; updatedAt: Date }[]> {
-  return prisma.page.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } });
+  return safeDbRead(
+    "pages.sitemap",
+    () => prisma.page.findMany({ where: { status: "PUBLISHED" }, select: { slug: true, updatedAt: true } }),
+    () => [],
+  );
 }

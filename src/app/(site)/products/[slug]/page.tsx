@@ -10,12 +10,7 @@ import { ProductVisual } from "@/components/ui/ProductVisual";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { ProductCard } from "@/components/products/ProductCard";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
-import {
-  getProductBySlug,
-  getProductCategoryIds,
-  getRelatedProducts,
-  getSlugRedirect,
-} from "@/lib/catalog/products";
+import { getProductBySlug, getRelatedProducts, getSlugRedirect } from "@/lib/catalog/products";
 import { site } from "@/data/site";
 import { siteImages } from "@/data/siteImages";
 import { formatINR, whatsappLink } from "@/lib/utils";
@@ -54,8 +49,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     notFound();
   }
 
-  const categoryIds = await getProductCategoryIds(slug);
-  const related = await getRelatedProducts(slug, categoryIds, 3);
+  const related = await getRelatedProducts(slug, 3);
 
   const enquiryLink = whatsappLink(
     site.whatsapp.number,

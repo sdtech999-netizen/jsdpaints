@@ -1,6 +1,8 @@
 /** Server-only blog data access. */
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/server/prisma";
+import { safeDbRead } from "./errors";
+import { staticBlogBySlug, staticBlogPosts, staticRelatedPosts } from "./fallback";
 
 export interface BlogSectionView {
   heading?: string;
@@ -92,34 +94,56 @@ const baseInclude = {
 type Row = Prisma.BlogPostGetPayload<{ include: typeof baseInclude }>;
 
 export async function getPublishedPosts(): Promise<BlogPostView[]> {
-  const rows = await prisma.blogPost.findMany({
-    where: { status: "PUBLISHED" },
-    include: baseInclude,
-    orderBy: [{ publishedAt: "desc" }, { title: "asc" }],
-  });
-  return rows.map((row) => toView(row as Row));
+  return safeDbRead(
+    "blog.list",
+    async () => {
+      const rows = await prisma.blogPost.findMany({
+        where: { status: "PUBLISHED" },
+        include: baseInclude,
+        orderBy: [{ publishedAt: "desc" }, { title: "asc" }],
+      });
+      return rows.map((row) => toView(row as Row));
+    },
+    () => staticBlogPosts(),
+  );
 }
 
 export async function getPublishedPostBySlug(slug: string): Promise<BlogPostView | null> {
-  const row = await prisma.blogPost.findFirst({ where: { slug, status: "PUBLISHED" }, include: baseInclude });
-  return row ? toView(row as Row) : null;
+  return safeDbRead(
+    "blog.bySlug",
+    async () => {
+      const row = await prisma.blogPost.findFirst({ where: { slug, status: "PUBLISHED" }, include: baseInclude });
+      return row ? toView(row as Row) : null;
+    },
+    () => staticBlogBySlug(slug),
+  );
 }
 
 export async function getBlogSlugRedirect(slug: string) {
-  return prisma.slugRedirect.findUnique({ where: { oldSlug: slug } });
+  return safeDbRead(
+    "blog.redirect",
+    () => prisma.slugRedirect.findUnique({ where: { oldSlug: slug } }),
+    () => null,
+  );
 }
 
 export async function getRelatedPosts(slug: string, category: string, limit = 3): Promise<BlogPostView[]> {
-  const rows = await prisma.blogPost.findMany({
-    where: { status: "PUBLISHED", slug: { not: slug } },
-    include: baseInclude,
-    orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
-    take: limit * 2,
-  });
-  return rows
-    .map((row) => toView(row as Row))
-    .sort((a, b) => Number(b.category === category) - Number(a.category === category))
-    .slice(0, limit);
+  return safeDbRead(
+    "blog.related",
+    async () => {
+      const rows = await prisma.blogPost.findMany({
+        where: { status: "PUBLISHED", slug: { not: slug } },
+        include: baseInclude,
+        orderBy: [{ isFeatured: "desc" }, { publishedAt: "desc" }],
+        take: limit * 2,
+      });
+      return rows
+        .map((row) => toView(row as Row))
+        .sort((a, b) => Number(b.category === category) - Number(a.category === category))
+        .slice(0, limit);
+    },
+    () => staticRelatedPosts(slug, category, limit),
+  );
 }
 
 // --------------------------------------------------------------- admin reads

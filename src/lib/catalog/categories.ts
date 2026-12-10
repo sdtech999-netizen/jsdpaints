@@ -2,6 +2,8 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/server/prisma";
 import type { CategoryView } from "./types";
+import { safeDbRead } from "./errors";
+import { staticCategories, staticCategoryBySlug } from "./fallback";
 
 function toView(row: {
   slug: string;
@@ -30,13 +32,25 @@ function toView(row: {
 const order: Prisma.CategoryOrderByWithRelationInput[] = [{ sortOrder: "asc" }, { name: "asc" }];
 
 export async function getPublishedCategories(): Promise<CategoryView[]> {
-  const rows = await prisma.category.findMany({ where: { status: "PUBLISHED" }, orderBy: order });
-  return rows.map(toView);
+  return safeDbRead(
+    "categories.list",
+    async () => {
+      const rows = await prisma.category.findMany({ where: { status: "PUBLISHED" }, orderBy: order });
+      return rows.map(toView);
+    },
+    () => staticCategories(),
+  );
 }
 
 export async function getCategoryBySlug(slug: string): Promise<CategoryView | null> {
-  const row = await prisma.category.findFirst({ where: { slug, status: "PUBLISHED" } });
-  return row ? toView(row) : null;
+  return safeDbRead(
+    "categories.bySlug",
+    async () => {
+      const row = await prisma.category.findFirst({ where: { slug, status: "PUBLISHED" } });
+      return row ? toView(row) : null;
+    },
+    () => staticCategoryBySlug(slug),
+  );
 }
 
 export interface AdminCategoryRow extends CategoryView {
