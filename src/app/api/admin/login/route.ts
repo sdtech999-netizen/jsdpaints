@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   }
 
   const session = createSessionToken();
-  const response = redirectTo(request, "/admin/leads");
+  const response = redirectTo(request, "/admin/dashboard");
   response.cookies.set(ADMIN_COOKIE, session.token, sessionCookieOptions(session.maxAgeSeconds));
   response.headers.set("Cache-Control", "no-store");
   return response;

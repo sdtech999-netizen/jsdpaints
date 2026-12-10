@@ -3,20 +3,18 @@
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, X } from "lucide-react";
-import {
-  packSizeOptions,
-  productCategories,
-  productTypes,
-  products,
-  type PackSize,
-} from "@/data/products";
+import type { CategoryView, ProductListView } from "@/lib/catalog/types";
 import { ProductCard } from "@/components/products/ProductCard";
 import { cn } from "@/lib/utils";
 
 export function ProductFilters({
+  products,
+  categories,
   initialCategory = "all",
   initialRange = "all",
 }: {
+  products: ProductListView[];
+  categories: CategoryView[];
   initialCategory?: string;
   initialRange?: string;
 }) {
@@ -24,7 +22,7 @@ export function ProductFilters({
   const [category, setCategory] = useState(initialCategory);
   const [range, setRange] = useState(initialRange);
   const [type, setType] = useState("all");
-  const [pack, setPack] = useState<PackSize | "all">("all");
+  const [pack, setPack] = useState<string>("all");
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
 
@@ -33,34 +31,34 @@ export function ProductFilters({
     setRange(searchParams.get("range") ?? "all");
   }, [searchParams]);
 
+  const typeOptions = useMemo(() => Array.from(new Set(products.map((product) => product.type))).sort(), [products]);
+  const packOptions = useMemo(() => {
+    const order = ["1L", "4L", "5L", "10L", "20L", "20KG"];
+    const set = new Set<string>();
+    products.forEach((product) => product.packSizes.forEach((size) => set.add(size)));
+    return Array.from(set).sort((a, b) => {
+      const ia = order.indexOf(a);
+      const ib = order.indexOf(b);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib) || a.localeCompare(b);
+    });
+  }, [products]);
+
   const filtered = useMemo(() => {
     const term = deferredQuery.trim().toLowerCase();
     return products.filter((product) => {
-      if (category !== "all" && !product.categories.includes(category)) return false;
+      if (category !== "all" && !product.categorySlugs.includes(category)) return false;
       if (range !== "all" && product.range !== range) return false;
       if (type !== "all" && product.type !== type) return false;
-      if (pack !== "all" && !product.packs.some((item) => item.size === pack)) return false;
+      if (pack !== "all" && !product.packSizes.includes(pack)) return false;
       if (term) {
-        const haystack = [
-          product.name,
-          product.type,
-          product.summary,
-          productCategories.find((item) => item.slug === product.category)?.name ?? "",
-        ]
-          .join(" ")
-          .toLowerCase();
+        const haystack = [product.name, product.type, product.summary, product.categoryName].join(" ").toLowerCase();
         if (!haystack.includes(term)) return false;
       }
       return true;
     });
-  }, [category, range, type, pack, deferredQuery]);
+  }, [products, category, range, type, pack, deferredQuery]);
 
-  const hasFilters =
-    category !== "all" ||
-    range !== "all" ||
-    type !== "all" ||
-    pack !== "all" ||
-    query.trim() !== "";
+  const hasFilters = category !== "all" || range !== "all" || type !== "all" || pack !== "all" || query.trim() !== "";
 
   const reset = () => {
     setCategory("all");
@@ -75,13 +73,8 @@ export function ProductFilters({
       <div className="rounded-3xl border border-line bg-white p-4 shadow-soft sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted"
-              aria-hidden="true"
-            />
-            <label htmlFor="product-search" className="sr-only">
-              Search products
-            </label>
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-muted" aria-hidden="true" />
+            <label htmlFor="product-search" className="sr-only">Search products</label>
             <input
               id="product-search"
               type="search"
@@ -91,12 +84,7 @@ export function ProductFilters({
               className="h-11 w-full rounded-xl border border-line bg-[#F9FBFD] pl-10 pr-10 text-sm text-ink outline-none transition focus:border-brand-400 focus:bg-white focus:ring-4 focus:ring-brand-100"
             />
             {query ? (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-muted hover:text-ink"
-                aria-label="Clear search"
-              >
+              <button type="button" onClick={() => setQuery("")} className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-ink-muted hover:text-ink" aria-label="Clear search">
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
             ) : null}
@@ -104,15 +92,8 @@ export function ProductFilters({
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:w-auto">
             <div>
-              <label htmlFor="filter-range" className="sr-only">
-                Filter by range
-              </label>
-              <select
-                id="filter-range"
-                value={range}
-                onChange={(event) => setRange(event.target.value)}
-                className="h-11 w-full rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-100 lg:w-[140px]"
-              >
+              <label htmlFor="filter-range" className="sr-only">Filter by range</label>
+              <select id="filter-range" value={range} onChange={(event) => setRange(event.target.value)} className="h-11 w-full rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-100 lg:w-[140px]">
                 <option value="all">All ranges</option>
                 <option value="economy">Economy</option>
                 <option value="premium">Premium</option>
@@ -120,38 +101,20 @@ export function ProductFilters({
               </select>
             </div>
             <div>
-              <label htmlFor="filter-type" className="sr-only">
-                Filter by product type
-              </label>
-              <select
-                id="filter-type"
-                value={type}
-                onChange={(event) => setType(event.target.value)}
-                className="h-11 w-full rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-100 lg:w-[160px]"
-              >
+              <label htmlFor="filter-type" className="sr-only">Filter by product type</label>
+              <select id="filter-type" value={type} onChange={(event) => setType(event.target.value)} className="h-11 w-full rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-100 lg:w-[160px]">
                 <option value="all">All types</option>
-                {productTypes.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
+                {typeOptions.map((item) => (
+                  <option key={item} value={item}>{item}</option>
                 ))}
               </select>
             </div>
             <div>
-              <label htmlFor="filter-pack" className="sr-only">
-                Filter by pack size
-              </label>
-              <select
-                id="filter-pack"
-                value={pack}
-                onChange={(event) => setPack(event.target.value as PackSize | "all")}
-                className="h-11 w-full rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-100 lg:w-[130px]"
-              >
+              <label htmlFor="filter-pack" className="sr-only">Filter by pack size</label>
+              <select id="filter-pack" value={pack} onChange={(event) => setPack(event.target.value)} className="h-11 w-full rounded-xl border border-line bg-white px-3 text-sm font-medium text-ink outline-none focus:border-brand-400 focus:ring-4 focus:ring-brand-100 lg:w-[130px]">
                 <option value="all">All packs</option>
-                {packSizeOptions.map((size) => (
-                  <option key={size} value={size}>
-                    {size}
-                  </option>
+                {packOptions.map((size) => (
+                  <option key={size} value={size}>{size}</option>
                 ))}
               </select>
             </div>
@@ -167,27 +130,17 @@ export function ProductFilters({
             type="button"
             onClick={() => setCategory("all")}
             aria-pressed={category === "all"}
-            className={cn(
-              "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-              category === "all"
-                ? "bg-brand-600 text-white"
-                : "bg-mist text-ink-soft hover:bg-brand-50 hover:text-brand-700",
-            )}
+            className={cn("rounded-full px-3 py-1.5 text-xs font-semibold transition-colors", category === "all" ? "bg-brand-600 text-white" : "bg-mist text-ink-soft hover:bg-brand-50 hover:text-brand-700")}
           >
             All
           </button>
-          {productCategories.map((item) => (
+          {categories.map((item) => (
             <button
               key={item.slug}
               type="button"
               onClick={() => setCategory(item.slug)}
               aria-pressed={category === item.slug}
-              className={cn(
-                "rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
-                category === item.slug
-                  ? "bg-brand-600 text-white"
-                  : "bg-mist text-ink-soft hover:bg-brand-50 hover:text-brand-700",
-              )}
+              className={cn("rounded-full px-3 py-1.5 text-xs font-semibold transition-colors", category === item.slug ? "bg-brand-600 text-white" : "bg-mist text-ink-soft hover:bg-brand-50 hover:text-brand-700")}
             >
               {item.name}
             </button>
@@ -197,19 +150,11 @@ export function ProductFilters({
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-ink-soft" aria-live="polite">
-          Showing <strong className="font-bold text-ink">{filtered.length}</strong>{" "}
-          {filtered.length === 1 ? "product" : "products"}
-          {category !== "all"
-            ? ` in ${productCategories.find((item) => item.slug === category)?.name}`
-            : ""}
-          .
+          Showing <strong className="font-bold text-ink">{filtered.length}</strong> {filtered.length === 1 ? "product" : "products"}
+          {category !== "all" ? ` in ${categories.find((item) => item.slug === category)?.name ?? ""}` : ""}.
         </p>
         {hasFilters ? (
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline"
-          >
+          <button type="button" onClick={reset} className="inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline">
             <X className="h-3.5 w-3.5" aria-hidden="true" />
             Clear filters
           </button>
@@ -224,18 +169,9 @@ export function ProductFilters({
         </div>
       ) : (
         <div className="mt-6 rounded-3xl border border-dashed border-line bg-[#F9FBFD] px-6 py-14 text-center">
-          <p className="font-display text-lg font-bold text-ink">
-            No products match those filters.
-          </p>
-          <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-soft">
-            Try a different category or pack size, or clear the filters to see the
-            full catalogue.
-          </p>
-          <button
-            type="button"
-            onClick={reset}
-            className="mt-4 inline-flex h-10 items-center justify-center rounded-full bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
-          >
+          <p className="font-display text-lg font-bold text-ink">No products match those filters.</p>
+          <p className="mx-auto mt-1.5 max-w-md text-sm text-ink-soft">Try a different category or pack size, or clear the filters to see the full catalogue.</p>
+          <button type="button" onClick={reset} className="mt-4 inline-flex h-10 items-center justify-center rounded-full bg-brand-600 px-5 text-sm font-semibold text-white transition-colors hover:bg-brand-700">
             Clear all filters
           </button>
         </div>

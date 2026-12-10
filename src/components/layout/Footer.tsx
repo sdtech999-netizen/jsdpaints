@@ -1,3 +1,5 @@
+"use client";
+
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -9,10 +11,21 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { plans } from "@/data/plans";
-import { productCategories } from "@/data/products";
-import { site, siteDomain, addressLines, googleMapsUrl } from "@/data/site";
+import { site, siteDomain } from "@/data/site";
+import { usePublishedCategories } from "@/hooks/usePublishedCategories";
+import { usePublicSettings } from "@/hooks/usePublicSettings";
 
 export function Footer() {
+  const categories = usePublishedCategories();
+  const settings = usePublicSettings();
+  const primaryPhone = settings.phones[0] ?? site.phones[0];
+  const addressLines = [
+    settings.address.line1,
+    settings.address.line2,
+    `${settings.address.city} – ${settings.address.pincode}, ${settings.address.state}`,
+    settings.address.country,
+  ];
+  const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address.mapQuery)}`;
   return (
     <footer className="border-t border-line bg-cloud">
       <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-6 lg:px-8">
@@ -30,7 +43,7 @@ export function Footer() {
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
               <a
-                href={`https://wa.me/${site.whatsapp.number}`}
+                href={`https://wa.me/${settings.whatsapp.number}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
@@ -39,7 +52,7 @@ export function Footer() {
                 WhatsApp
               </a>
               <a
-                href={`tel:${site.phones[0].tel}`}
+                href={`tel:${primaryPhone.tel}`}
                 className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-xs font-semibold text-ink transition-colors hover:border-brand-200 hover:text-brand-700"
               >
                 <Phone className="h-4 w-4 text-brand-600" aria-hidden="true" />
@@ -53,7 +66,7 @@ export function Footer() {
               Products
             </h2>
             <ul className="mt-4 space-y-2.5">
-              {productCategories.map((category) => (
+              {categories.map((category) => (
                 <li key={category.slug}>
                   <Link
                     href={`/products?category=${category.slug}`}
@@ -122,7 +135,7 @@ export function Footer() {
             </h2>
             <div className="mt-4 space-y-4 text-sm text-ink-soft">
               <a
-                href={googleMapsUrl}
+                href={mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-start gap-2.5 transition-colors hover:text-brand-700"
@@ -135,12 +148,12 @@ export function Footer() {
                     </span>
                   ))}
                   <span className="mt-1 block text-xs text-ink-muted">
-                    {site.address.landmark}
+                    {settings.address.landmark}
                   </span>
                 </span>
               </a>
               <div className="space-y-1.5">
-                {site.phones.slice(0, 3).map((phone) => (
+                {settings.phones.slice(0, 3).map((phone) => (
                   <a
                     key={phone.tel}
                     href={`tel:${phone.tel}`}
@@ -191,9 +204,9 @@ export function Footer() {
               <span>CIN: {site.cin}</span>
             </p>
           </div>
-          {site.social.length > 0 ? (
+          {settings.social.length > 0 ? (
             <ul className="mt-4 flex flex-wrap gap-4">
-              {site.social.map((item) => (
+              {settings.social.map((item) => (
                 <li key={item.href}>
                   <a
                     href={item.href}

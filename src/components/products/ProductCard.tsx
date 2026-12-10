@@ -1,20 +1,13 @@
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle } from "lucide-react";
-import {
-  getCategory,
-  lowestPrice,
-  rangeLabels,
-  type Product,
-} from "@/data/products";
+import type { ProductListView } from "@/lib/catalog/types";
 import { site } from "@/data/site";
 import { formatINR, whatsappLink } from "@/lib/utils";
 import { Badge } from "@/components/ui/Section";
 import { ProductVisual } from "@/components/ui/ProductVisual";
 import { SafeImage } from "@/components/ui/SafeImage";
 
-export function ProductCard({ product }: { product: Product }) {
-  const category = getCategory(product.category);
-  const from = lowestPrice(product);
+export function ProductCard({ product }: { product: ProductListView }) {
   const enquiry = whatsappLink(
     site.whatsapp.number,
     `Hello JSD Paints, I would like to enquire about ${product.name}. Please share current pricing and availability.`,
@@ -38,16 +31,14 @@ export function ProductCard({ product }: { product: Product }) {
         ) : (
           <ProductVisual
             label={product.name}
-            range={rangeLabels[product.range]}
-            accent={product.accent}
+            range={product.rangeLabel}
+            accent={product.accent ?? "#1673B9"}
             className="transition-transform duration-500 group-hover:scale-[1.02]"
           />
         )}
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1.5">
           {product.range !== "none" ? (
-            <Badge tone={product.range === "premium" ? "premium" : "economy"}>
-              {rangeLabels[product.range]}
-            </Badge>
+            <Badge tone={product.range === "premium" ? "premium" : "economy"}>{product.rangeLabel}</Badge>
           ) : (
             <Badge tone="request">Enquire</Badge>
           )}
@@ -56,25 +47,18 @@ export function ProductCard({ product }: { product: Product }) {
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-600">
-          {category?.name}
-        </p>
+        <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-600">{product.categoryName}</p>
         <h3 className="mt-1.5 text-base font-bold leading-snug text-ink">
           <Link href={`/products/${product.slug}`} className="hover:text-brand-700">
             {product.name}
           </Link>
         </h3>
-        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-soft">
-          {product.summary}
-        </p>
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-ink-soft">{product.summary}</p>
 
         <div className="mt-4 flex flex-wrap gap-1.5">
-          {product.packs.map((pack) => (
-            <span
-              key={pack.size}
-              className="rounded-md bg-mist px-2 py-1 text-[11px] font-semibold text-ink-soft"
-            >
-              {pack.size}
+          {product.packSizes.map((size) => (
+            <span key={size} className="rounded-md bg-mist px-2 py-1 text-[11px] font-semibold text-ink-soft">
+              {size}
             </span>
           ))}
         </div>
@@ -82,11 +66,9 @@ export function ProductCard({ product }: { product: Product }) {
         <div className="mt-5 flex items-end justify-between gap-3 border-t border-line pt-4">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-              {from ? "Starting from" : "Pricing"}
+              {product.fromPrice ? "Starting from" : "Pricing"}
             </p>
-            <p className="text-lg font-extrabold text-ink">
-              {from ? formatINR(from) : "On request"}
-            </p>
+            <p className="text-lg font-extrabold text-ink">{product.fromPrice ? formatINR(product.fromPrice) : "On request"}</p>
           </div>
           <Link
             href={`/products/${product.slug}`}

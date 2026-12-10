@@ -3,10 +3,11 @@ import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/Section";
 import { ProductCard } from "@/components/products/ProductCard";
-import { products } from "@/data/products";
+import { countPublishedProducts, getFeaturedProducts } from "@/lib/catalog/products";
 
-export function FeaturedProducts() {
-  const featured = products.filter((product) => product.featured).slice(0, 6);
+export async function FeaturedProducts() {
+  const [featured, total] = await Promise.all([getFeaturedProducts(6), countPublishedProducts()]);
+  if (!featured.length) return null;
 
   return (
     <section className="section bg-white">
@@ -20,11 +21,8 @@ export function FeaturedProducts() {
           }
           description="A selection from the JSD catalogue. Each product page shows the range, pack sizes, listed prices and the enquiry route."
           action={
-            <Link
-              href="/products"
-              className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:underline"
-            >
-              View all {products.length} products
+            <Link href="/products" className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:underline">
+              View all {total} products
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           }

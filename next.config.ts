@@ -1,5 +1,15 @@
 import type { NextConfig } from "next";
 
+// When S3-compatible media storage is configured, uploaded image URLs are hosted
+// on S3_PUBLIC_BASE_URL. Allow that host for next/image and CSP.
+let mediaHost = "";
+try {
+  const host = process.env.S3_PUBLIC_BASE_URL ? new URL(process.env.S3_PUBLIC_BASE_URL).hostname : "";
+  mediaHost = host;
+} catch {
+  mediaHost = "";
+}
+
 // Content-Security-Policy in REPORT-ONLY mode: browsers report violations but do
 // not block anything, so it cannot break the site while it is validated in
 // production. Once the violation reports are clean, rename the header key to
@@ -14,7 +24,7 @@ const cspReportOnly = [
   "form-action 'self'",
   "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://www.facebook.com",
+  `img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://www.facebook.com${mediaHost ? ` https://${mediaHost}` : ""}`,
   "font-src 'self' data:",
   "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://stats.g.doubleclick.net https://connect.facebook.net https://www.facebook.com",
   "frame-src https://www.googletagmanager.com https://td.doubleclick.net https://www.facebook.com https://maps.google.com https://www.google.com",
@@ -38,6 +48,8 @@ const nextConfig: NextConfig = {
     deviceSizes: [360, 480, 640, 768, 1024, 1280, 1600, 1920],
     // Optimised images are cached for 30 days at the CDN/browser.
     minimumCacheTTL: 60 * 60 * 24 * 30,
+    // S3-hosted uploads (set S3_PUBLIC_BASE_URL at build time to enable).
+    remotePatterns: mediaHost ? [{ protocol: "https" as const, hostname: mediaHost }] : [],
   },
   async headers() {
     return [

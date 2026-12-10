@@ -3,9 +3,21 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/Section";
 import { Button } from "@/components/ui/Button";
 import { CategoryCard } from "@/components/products/CategoryCard";
-import { getProductsByCategory, productCategories } from "@/data/products";
+import { getPublishedCategories } from "@/lib/catalog/categories";
+import { getPublishedProducts } from "@/lib/catalog/products";
 
-export function CategoryGrid() {
+export async function CategoryGrid() {
+  const [categories, products] = await Promise.all([getPublishedCategories(), getPublishedProducts()]);
+
+  const counts = new Map<string, number>();
+  for (const product of products) {
+    for (const slug of product.categorySlugs) {
+      counts.set(slug, (counts.get(slug) ?? 0) + 1);
+    }
+  }
+
+  if (!categories.length) return null;
+
   return (
     <section className="section bg-[#F7FAFD]">
       <Container>
@@ -13,8 +25,7 @@ export function CategoryGrid() {
           eyebrow="Explore our products"
           title={
             <>
-              Eight categories. One clear place to{" "}
-              <span className="text-brand-600">start.</span>
+              Browse by category. <span className="text-brand-600">Find the right starting point.</span>
             </>
           }
           description="Browse by the job you need to do — from a fresh interior coat to terrace cooling and waterproofing. Each category brings together the economy and premium options available from JSD."
@@ -23,12 +34,8 @@ export function CategoryGrid() {
         />
 
         <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {productCategories.map((category) => (
-            <CategoryCard
-              key={category.slug}
-              category={category}
-              count={getProductsByCategory(category.slug).length}
-            />
+          {categories.map((category) => (
+            <CategoryCard key={category.slug} category={category} count={counts.get(category.slug) ?? 0} />
           ))}
         </div>
 

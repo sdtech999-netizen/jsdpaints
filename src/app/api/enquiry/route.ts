@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { validateEnquiry } from "@/lib/leads/schema";
-import { getProduct, products } from "@/data/products";
+import { getProductBySlug, getPublishedProductSlugs } from "@/lib/catalog/products";
 import { getPlan, plans } from "@/data/plans";
 import { site } from "@/data/site";
 import { consumeRateLimit } from "@/lib/server/rate-limit";
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
   }
 
   const result = validateEnquiry(body, {
-    productSlugs: products.map((product) => product.slug),
+    productSlugs: await getPublishedProductSlugs(),
     planSlugs: plans.map((plan) => plan.slug),
     serverChecks: true,
   });
@@ -61,7 +61,7 @@ export async function POST(request: Request) {
     return jsonResponse({ ok: true, stored: false, duplicate: true });
   }
 
-  const productName = lead.productSlug ? getProduct(lead.productSlug)?.name ?? "" : "";
+  const productName = lead.productSlug ? (await getProductBySlug(lead.productSlug))?.name ?? "" : "";
   const planName = lead.planSlug ? getPlan(lead.planSlug)?.name ?? "" : "";
 
   try {

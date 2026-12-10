@@ -1,14 +1,17 @@
 import type { MetadataRoute } from "next";
-import { blogPosts } from "@/data/blog";
 import { plans } from "@/data/plans";
-import { products } from "@/data/products";
+import { getPublishedPosts } from "@/lib/catalog/blog";
+import { getPublishedPagesForSitemap } from "@/lib/catalog/pages";
+import { getPublishedProductSlugs } from "@/lib/catalog/products";
 import { site } from "@/data/site";
 
 /**
- * Sitemap built from the same data as the pages, so new products, plans and
- * articles appear automatically. Admin and API routes are excluded.
+ * Sitemap built from published database content (products, blog, pages) plus
+ * the static business plans (until migrated). Drafts/archived are excluded.
  */
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const staticRoutes: { path: string; priority: number; changeFrequency: "daily" | "weekly" | "monthly" }[] = [
     { path: "", priority: 1, changeFrequency: "weekly" },
@@ -21,6 +24,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/privacy-policy", priority: 0.3, changeFrequency: "monthly" },
   ];
 
+  const [productSlugs, posts, pages] = await Promise.all([
+    getPublishedProductSlugs(),
+    getPublishedPosts(),
+    getPublishedPagesForSitemap(),
+  ]);
+
   return [
     ...staticRoutes.map((route) => ({
       url: `${site.url}${route.path}`,
@@ -28,8 +37,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: route.changeFrequency,
       priority: route.priority,
     })),
-    ...products.map((product) => ({
-      url: `${site.url}/products/${product.slug}`,
+    ...productSlugs.map((slug) => ({
+      url: `${site.url}/products/${slug}`,
       lastModified: now,
       changeFrequency: "monthly" as const,
       priority: 0.7,
@@ -40,11 +49,17 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),
-    ...blogPosts.map((post) => ({
+    ...posts.map((post) => ({
       url: `${site.url}/blog/${post.slug}`,
       lastModified: new Date(post.date),
       changeFrequency: "monthly" as const,
       priority: 0.6,
+    })),
+    ...pages.map((page) => ({
+      url: `${site.url}/pages/${page.slug}`,
+      lastModified: page.updatedAt,
+      changeFrequency: "monthly" as const,
+      priority: 0.5,
     })),
   ];
 }

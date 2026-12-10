@@ -15,14 +15,13 @@ import {
 import { Logo } from "@/components/ui/Logo";
 import { Button } from "@/components/ui/Button";
 import { plans } from "@/data/plans";
-import { productCategories } from "@/data/products";
 import { site } from "@/data/site";
+import { usePublishedCategories } from "@/hooks/usePublishedCategories";
 import { cn, formatINR } from "@/lib/utils";
-
-const highlightCategories = productCategories;
 
 export function Header() {
   const pathname = usePathname();
+  const categories = usePublishedCategories();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<"products" | "business" | null>(null);
 
@@ -94,7 +93,7 @@ export function Header() {
               <div className="invisible absolute left-1/2 top-full z-50 w-[640px] -translate-x-1/2 pt-3 opacity-0 transition-all duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
                 <div className="grid grid-cols-[1fr_220px] gap-2 rounded-3xl border border-line bg-white p-3 shadow-card">
                   <div className="grid grid-cols-2 gap-1">
-                    {highlightCategories.map((category) => (
+                    {categories.map((category) => (
                       <Link
                         key={category.slug}
                         href={`/products?category=${category.slug}`}
@@ -240,7 +239,7 @@ export function Header() {
                 }
                 href="/products"
               >
-                {productCategories.map((category) => (
+                {categories.map((category) => (
                   <MobileSubLink
                     key={category.slug}
                     href={`/products?category=${category.slug}`}

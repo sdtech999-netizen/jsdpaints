@@ -24,7 +24,7 @@ export default async function AdminLoginPage({
 }) {
   const jar = await cookies();
   if (verifySessionToken(jar.get(ADMIN_COOKIE)?.value)) {
-    redirect("/admin/leads");
+    redirect("/admin/dashboard");
   }
 
   const { error } = await searchParams;

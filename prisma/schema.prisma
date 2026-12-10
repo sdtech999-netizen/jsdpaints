@@ -1,0 +1,250 @@
+// Prisma schema for the JSD Paints CMS.
+//
+// Providers/generator unchanged from Task 1. Models were added in Task 2.
+// The initial migration SQL lives under prisma/migrations and is generated
+// with `prisma migrate diff` (no database connection). It is NOT applied here.
+
+generator client {
+  provider = "prisma-client-js"
+  // Windows development + Linux (Debian/OpenSSL 3.x) deployment.
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+/// Publishing lifecycle shared by products, categories, blog posts and pages.
+enum PublishStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+/// Product range. Values match the existing TypeScript RangeKey.
+enum ProductRange {
+  economy
+  premium
+  none
+}
+
+model Category {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  name           String
+  short          String
+  description    String        @db.Text
+  imageUrl       String?
+  imageAlt       String?
+  accent         String?
+  icon           String?
+  seoTitle       String?
+  seoDescription String?       @db.Text
+  status         PublishStatus @default(PUBLISHED)
+  sortOrder      Int           @default(0)
+
+  parentId String?
+  parent   Category?  @relation("CategoryHierarchy", fields: [parentId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  children Category[] @relation("CategoryHierarchy")
+
+  primaryProducts Product[]         @relation("PrimaryCategory")
+  productLinks    ProductCategory[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([parentId])
+  @@index([status, sortOrder])
+}
+
+model Product {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  name           String
+  status         PublishStatus @default(DRAFT)
+  range          ProductRange  @default(economy)
+  type           String
+  summary        String        @db.Text
+  description    String?       @db.Text
+  application    String?       @db.Text
+  accent         String?
+  priceOnRequest Boolean       @default(false)
+  isFeatured     Boolean       @default(false)
+  sortOrder      Int           @default(0)
+  seoTitle       String?
+  seoDescription String?       @db.Text
+  publishedAt    DateTime?
+
+  primaryCategoryId String?
+  // Block deletion of a category that a product depends on as its primary
+  // category, so a product never silently loses its main classification.
+  primaryCategory   Category? @relation("PrimaryCategory", fields: [primaryCategoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  packs    ProductPack[]
+  images   ProductImage[]
+  specs    ProductSpec[]
+  benefits ProductBenefit[]
+  categories ProductCategory[]
+  blogPosts  BlogPost[] @relation("BlogRelatedProducts")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([primaryCategoryId])
+  @@index([status, sortOrder])
+  @@index([isFeatured, status])
+}
+
+/// Many-to-many link between products and (secondary) categories.
+model ProductCategory {
+  productId  String
+  categoryId String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([productId, categoryId])
+  @@index([categoryId])
+}
+
+model ProductPack {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  size      String // e.g. "1L", "4L", "10L", "20L"
+  label     String? // optional display label overriding `size`
+  price     Int? // rupees; null means "price on request"
+  sortOrder Int     @default(0)
+
+  @@unique([productId, size])
+  @@index([productId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  url       String
+  alt       String?
+  sortOrder Int     @default(0)
+  isPrimary Boolean @default(false)
+
+  @@index([productId])
+}
+
+model ProductSpec {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  label     String
+  value     String  @db.Text
+  sortOrder Int     @default(0)
+
+  @@index([productId])
+}
+
+model ProductBenefit {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  text      String  @db.Text
+  sortOrder Int     @default(0)
+
+  @@index([productId])
+}
+
+model BlogPost {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  title           String
+  excerpt         String        @db.Text
+  content         String?       @db.LongText // optional Markdown/rich body
+  coverImageUrl   String?
+  coverImageAlt   String?
+  author          String?
+  category        String?
+  readingTime     String?
+  isFeatured      Boolean       @default(false)
+  planSlugs       Json?
+  status          PublishStatus @default(DRAFT)
+  publishedAt     DateTime?
+  seoTitle        String?
+  seoDescription  String?       @db.Text
+
+  sections BlogSection[]
+  faqs     BlogFaq[]
+  relatedProducts Product[] @relation("BlogRelatedProducts")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, publishedAt])
+  @@index([isFeatured, status])
+}
+
+model BlogSection {
+  id        String   @id @default(cuid())
+  postId    String
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  heading   String
+  body      String   @db.Text
+  bullets   Json? // string[]
+  sortOrder Int      @default(0)
+
+  @@index([postId])
+}
+
+model BlogFaq {
+  id        String   @id @default(cuid())
+  postId    String
+  post      BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  question  String   @db.Text
+  answer    String   @db.Text
+  sortOrder Int      @default(0)
+
+  @@index([postId])
+}
+
+model Page {
+  id             String        @id @default(cuid())
+  slug           String        @unique
+  title          String
+  blocks         Json // structured content blocks
+  status         PublishStatus @default(DRAFT)
+  seoTitle       String?
+  seoDescription String?       @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model MediaAsset {
+  id         String   @id @default(cuid())
+  url        String
+  storageKey String?  @unique
+  mime       String
+  width      Int?
+  height     Int?
+  sizeBytes  Int?
+  alt        String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([mime])
+}
+
+model SlugRedirect {
+  id         String   @id @default(cuid())
+  oldSlug    String   @unique
+  newPath    String
+  statusCode Int      @default(301)
+  createdAt  DateTime @default(now())
+}
