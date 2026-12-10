@@ -36,8 +36,8 @@ export default async function AdminLoginPage({
       <Container className="flex min-h-[60vh] items-center justify-center py-16">
         <div className="w-full max-w-sm rounded-3xl border border-line bg-white p-7 shadow-soft">
           <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">Staff only</p>
-          <h1 className="mt-2 font-display text-2xl font-extrabold text-ink">Lead dashboard</h1>
-          <p className="mt-2 text-sm text-ink-soft">Sign in to view website enquiries.</p>
+          <h1 className="mt-2 font-display text-2xl font-extrabold text-ink">Admin dashboard</h1>
+          <p className="mt-2 text-sm text-ink-soft">Sign in to manage products, content and enquiries.</p>
 
           {message ? (
             <p role="alert" className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">
