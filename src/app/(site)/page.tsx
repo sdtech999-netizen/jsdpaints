@@ -2,15 +2,13 @@ import type { Metadata } from "next";
 import { getPublicSettings } from "@/lib/catalog/settings";
 import { Hero } from "@/components/home/Hero";
 import { JourneysSection } from "@/components/home/JourneysSection";
-import { WelcomeSection } from "@/components/home/WelcomeSection";
 import { CategoryGrid } from "@/components/home/CategoryGrid";
 import { FeaturedProducts } from "@/components/home/FeaturedProducts";
 import { RangeShowcase } from "@/components/home/RangeShowcase";
-import { WhyChoose } from "@/components/home/WhyChoose";
-import { BusinessPlansSection } from "@/components/home/BusinessPlansSection";
+import { WelcomeSection } from "@/components/home/WelcomeSection";
 import { ManufacturingSection } from "@/components/home/ManufacturingSection";
+import { BusinessPlansSection } from "@/components/home/BusinessPlansSection";
 import { ApplicationsGallery } from "@/components/home/ApplicationsGallery";
-import { TestimonialsSection } from "@/components/home/TestimonialsSection";
 import { FaqSection } from "@/components/home/FaqSection";
 import { BlogPreview } from "@/components/home/BlogPreview";
 import { FinalCta } from "@/components/home/FinalCta";
@@ -31,15 +29,13 @@ export default function HomePage() {
     <>
       <Hero />
       <JourneysSection />
-      <WelcomeSection />
       <CategoryGrid />
       <FeaturedProducts />
       <RangeShowcase />
-      <WhyChoose />
-      <BusinessPlansSection />
+      <WelcomeSection />
       <ManufacturingSection />
+      <BusinessPlansSection />
       <ApplicationsGallery />
-      <TestimonialsSection />
       <FaqSection />
       <BlogPreview />
       <FinalCta />

@@ -76,9 +76,19 @@ export interface Attribution {
   utm_term?: string;
   gclid?: string;
   fbclid?: string;
+  fbp?: string;
+  fbc?: string;
   landingPage?: string;
   referrer?: string;
   pagePath?: string;
+}
+
+export interface ConsentSnapshot {
+  contact: true;
+  analytics: boolean;
+  marketing: boolean;
+  version: string;
+  updatedAt?: string;
 }
 
 /** Every field a form can submit. Unused fields are empty strings. */
@@ -99,7 +109,7 @@ export interface NormalizedLead {
   volume: string;
   subject: string;
   attribution: Attribution;
-  consent: true;
+  consent: ConsentSnapshot;
   startedAt: number;
 }
 
@@ -171,7 +181,7 @@ function cleanAttribution(value: unknown): Attribution {
     const cleaned = cleanText(source[key], LIMITS.attributionValue);
     if (cleaned) result[key] = cleaned;
   }
-  for (const key of ["gclid", "fbclid"] as const) {
+  for (const key of ["gclid", "fbclid", "fbp", "fbc"] as const) {
     const cleaned = cleanText(source[key], LIMITS.attributionValue);
     if (cleaned) result[key] = cleaned;
   }
@@ -298,7 +308,23 @@ export function validateEnquiry(raw: unknown, options: ValidationOptions = {}): 
     }
   }
 
-  if (input.consent !== true) {
+  let consentContact = false;
+  let consentAnalytics = false;
+  let consentMarketing = false;
+  let consentVersion = "";
+  let consentUpdatedAt = "";
+  const consentRaw = input.consent;
+  if (consentRaw === true) {
+    consentContact = true;
+  } else if (consentRaw && typeof consentRaw === "object") {
+    const snapshot = consentRaw as Record<string, unknown>;
+    consentContact = snapshot.contact === true;
+    consentAnalytics = snapshot.analytics === true;
+    consentMarketing = snapshot.marketing === true;
+    consentVersion = cleanText(snapshot.version, 40);
+    consentUpdatedAt = cleanText(snapshot.updatedAt, 40);
+  }
+  if (!consentContact) {
     errors.consent = "Please agree to be contacted about this enquiry.";
   }
 
@@ -334,7 +360,13 @@ export function validateEnquiry(raw: unknown, options: ValidationOptions = {}): 
       volume,
       subject,
       attribution: cleanAttribution(input.attribution),
-      consent: true,
+      consent: {
+        contact: true,
+        analytics: consentAnalytics,
+        marketing: consentMarketing,
+        version: consentVersion,
+        updatedAt: consentUpdatedAt,
+      },
       startedAt: typeof input.startedAt === "number" ? input.startedAt : 0,
     },
   };

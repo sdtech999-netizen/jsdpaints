@@ -28,7 +28,8 @@ const cspReportOnly = [
   "font-src 'self' data:",
   "connect-src 'self' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com https://stats.g.doubleclick.net https://connect.facebook.net https://www.facebook.com",
   "frame-src https://www.googletagmanager.com https://td.doubleclick.net https://www.facebook.com https://maps.google.com https://www.google.com",
-  "upgrade-insecure-requests",
+  // upgrade-insecure-requests is ignored in report-only policies and logs a
+  // browser console error; HSTS above handles HTTPS upgrades.
 ].join("; ");
 
 const securityHeaders = [

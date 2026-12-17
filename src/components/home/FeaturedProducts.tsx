@@ -10,26 +10,35 @@ export async function FeaturedProducts() {
   if (!featured.length) return null;
 
   return (
-    <section className="section bg-white">
+    <section className="ed-section bg-white">
       <Container>
         <SectionHeading
           eyebrow="Product highlights"
           title={
             <>
-              Popular products, <span className="text-brand-600">with prices and pack sizes listed.</span>
+              Popular products,{" "}
+              <span className="text-cobalt">with prices and pack sizes listed.</span>
             </>
           }
           description="A selection from the JSD catalogue. Each product page shows the range, pack sizes, listed prices and the enquiry route."
           action={
-            <Link href="/products" className="inline-flex items-center gap-1 text-sm font-bold text-brand-700 hover:underline">
+            <Link
+              href="/products"
+              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-cobalt hover:underline"
+            >
               View all {total} products
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           }
         />
-        <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((product) => (
-            <ProductCard key={product.slug} product={product} />
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((product, index) => (
+            <div
+              key={product.slug}
+              className={`reveal-ed h-full ${["", "reveal-d1", "reveal-d2"][index % 3]}`}
+            >
+              <ProductCard product={product} />
+            </div>
           ))}
         </div>
       </Container>

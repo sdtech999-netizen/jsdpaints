@@ -19,27 +19,32 @@ export async function CategoryGrid() {
   if (!categories.length) return null;
 
   return (
-    <section className="section bg-[#F7FAFD]">
+    <section className="ed-section bg-paper">
       <Container>
         <SectionHeading
           eyebrow="Explore our products"
           title={
             <>
-              Browse by category. <span className="text-brand-600">Find the right starting point.</span>
+              Browse by category.{" "}
+              <span className="text-cobalt">Find the right starting point.</span>
             </>
           }
           description="Browse by the job you need to do — from a fresh interior coat to terrace cooling and waterproofing. Each category brings together the economy and premium options available from JSD."
-          align="center"
-          className="mx-auto max-w-3xl"
         />
 
-        <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-          {categories.map((category) => (
-            <CategoryCard key={category.slug} category={category} count={counts.get(category.slug) ?? 0} />
+        <div className="ed-cat-grid mt-10">
+          {categories.map((category, index) => (
+            <CategoryCard
+              key={category.slug}
+              category={category}
+              count={counts.get(category.slug) ?? 0}
+              emphasis={index === 0 ? "feature" : index === 3 ? "wide" : "default"}
+              className="reveal-ed"
+            />
           ))}
         </div>
 
-        <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
+        <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
           <Button href="/products" variant="primary" size="lg">
             View the full catalogue
             <ArrowRight className="h-4 w-4" aria-hidden="true" />

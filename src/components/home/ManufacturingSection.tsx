@@ -37,11 +37,11 @@ const steps = [
 
 export function ManufacturingSection() {
   return (
-    <section className="section overflow-hidden bg-white">
+    <section className="ed-section overflow-hidden bg-cream">
       <Container>
-        <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="relative row-span-2 aspect-[3/4] overflow-hidden rounded-[1.75rem] border border-line bg-cloud shadow-card">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-16">
+          <div className="reveal-ed relative mx-auto grid w-full max-w-[580px] grid-cols-2 gap-3 sm:gap-4 lg:max-w-none">
+            <div className="relative row-span-2 aspect-[3/4.15] overflow-hidden rounded-[1.8rem] bg-cloud shadow-editorial">
               <SafeImage
                 src={siteImages.manufacturing.machinery.src}
                 alt={siteImages.manufacturing.machinery.alt}
@@ -49,12 +49,12 @@ export function ManufacturingSection() {
                 sizes="(max-width: 1024px) 50vw, 26vw"
                 className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/45 via-transparent to-transparent" />
-              <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink backdrop-blur">
-                Mixing machinery
+              <div className="absolute inset-0 bg-gradient-to-t from-[#071c2f]/60 via-transparent to-transparent" aria-hidden="true" />
+              <span className="absolute bottom-3.5 left-3.5 rounded-full bg-white/92 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.1em] text-ink backdrop-blur">
+                JSD mixing machinery
               </span>
             </div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-line bg-cloud shadow-sm">
+            <div className="relative aspect-[4/3.3] overflow-hidden rounded-[1.5rem] bg-cloud shadow-soft">
               <SafeImage
                 src={siteImages.manufacturing.mixing.src}
                 alt={siteImages.manufacturing.mixing.alt}
@@ -62,11 +62,11 @@ export function ManufacturingSection() {
                 sizes="(max-width: 1024px) 50vw, 22vw"
                 className="object-cover"
               />
-              <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink backdrop-blur">
+              <span className="absolute bottom-3 left-3 rounded-full bg-white/92 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.1em] text-ink backdrop-blur">
                 Paint mixing
               </span>
             </div>
-            <div className="relative aspect-[4/3] overflow-hidden rounded-[1.75rem] border border-line bg-[#FBF7EF] shadow-sm">
+            <div className="relative aspect-[4/3.3] overflow-hidden rounded-[1.5rem] bg-cloud shadow-soft">
               <SafeImage
                 src={siteImages.manufacturing.production.src}
                 alt={siteImages.manufacturing.production.alt}
@@ -74,38 +74,43 @@ export function ManufacturingSection() {
                 sizes="(max-width: 1024px) 50vw, 22vw"
                 className="object-cover"
               />
-              <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-ink backdrop-blur">
+              <span className="absolute bottom-3 left-3 rounded-full bg-white/92 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.1em] text-ink backdrop-blur">
                 Production floor
               </span>
             </div>
+            <span className="absolute -right-3 -top-5 inline-flex h-16 w-16 -rotate-6 flex-col items-center justify-center rounded-full bg-sun-400 text-center font-display text-[10px] font-extrabold uppercase leading-[1.05] tracking-[0.06em] text-navy shadow-editorial sm:-right-5" aria-hidden="true">
+              Inside
+              <br />
+              JSD
+            </span>
           </div>
 
-          <div>
+          <div className="reveal-ed reveal-d1">
             <SectionHeading
               eyebrow="Inside JSD"
               title={
                 <>
                   From ideas to paint{" "}
-                  <span className="text-brand-600">solutions.</span>
+                  <span className="text-cobalt">solutions.</span>
                 </>
               }
               description="The JSD production photograph shows mixing machinery in operation. Representative stock images illustrate the wider paint-mixing and factory-floor environment. The manufacturing plan is built to help an entrepreneur take a product idea through formulation, production, packaging and market launch."
             />
 
-            <div className="mt-7 space-y-4">
+            <div className="mt-8 grid gap-x-6 gap-y-6 sm:grid-cols-2">
               {steps.map((step, index) => (
                 <div key={step.title} className="flex items-start gap-3.5">
-                  <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white text-cobalt shadow-soft ring-1 ring-ink/5">
                     <step.icon className="h-[18px] w-[18px]" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="text-sm font-bold text-ink">
-                      <span className="mr-1.5 text-xs font-extrabold text-brand-400">
+                    <p className="font-display text-[13px] font-extrabold tracking-[-0.01em] text-ink">
+                      <span className="mr-1.5 text-[10px] font-extrabold text-cobalt/60">
                         0{index + 1}
                       </span>
                       {step.title}
                     </p>
-                    <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">
+                    <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                       {step.text}
                     </p>
                   </div>
@@ -113,7 +118,7 @@ export function ManufacturingSection() {
               ))}
             </div>
 
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-4">
               <Button href="/business-opportunities/plan-a-paint-manufacturing-unit" variant="primary" size="md">
                 Explore the manufacturing plan
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -123,7 +128,7 @@ export function ManufacturingSection() {
               </Button>
             </div>
 
-            <p className="mt-5 flex items-start gap-2 text-[11px] leading-relaxed text-ink-muted">
+            <p className="mt-6 flex items-start gap-2 text-[10px] leading-relaxed text-ink-muted">
               <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" aria-hidden="true" />
               The JSD machinery photograph is from company material. The mixing
               and factory-floor images are representative stock photographs and

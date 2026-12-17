@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { AlertTriangle } from "lucide-react";
+import Link from "next/link";
+import { AlertTriangle, ArrowRight, MessageCircle, Phone, ShieldCheck } from "lucide-react";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
+import { Button } from "@/components/ui/Button";
 import { site, fullAddress } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -15,30 +17,46 @@ export const metadata: Metadata = {
 export default function PrivacyPolicyPage() {
   return (
     <>
-      <section className="border-b border-line bg-gradient-to-b from-cloud to-white">
-        <Container className="py-10 sm:py-12">
+      <section className="ed-hero ed-hero--cream overflow-hidden">
+        <div aria-hidden="true" className="ed-dab -right-16 top-10 h-64 w-64 bg-sun-400/20 blur-3xl" />
+        <Container className="ed-hero__inner relative z-10">
           <Breadcrumbs items={[{ label: "Privacy notice" }]} />
-          <h1 className="font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">Privacy notice</h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-soft">
-            This notice explains what happens to the details you send us, and how cookies and tracking are handled
-            on this website.
-          </p>
+          <div className="grid items-end gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+            <div className="max-w-3xl">
+              <span className="ed-eyebrow ed-eyebrow--coral text-coral">Privacy &amp; trust</span>
+              <h1 className="ed-title mt-5 text-ink">Privacy notice</h1>
+              <p className="ed-lead mt-4 max-w-2xl">
+                This notice explains what happens to the details you send us, and how cookies and tracking are handled
+                on this website.
+              </p>
+            </div>
+            <div className="hidden justify-self-end rounded-[1.5rem] border border-ink/8 bg-white p-5 shadow-soft lg:block">
+              <div className="flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.14em] text-cobalt">
+                <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                Your details, explained
+              </div>
+              <p className="mt-2 max-w-xs text-[13px] leading-relaxed text-ink-soft">
+                We collect only what an enquiry needs and use it to respond to you. Analytics and advertising run only with your consent.
+              </p>
+            </div>
+          </div>
         </Container>
+        <div className="ed-stripe relative z-10" aria-hidden="true" />
       </section>
 
-      <section className="section-tight bg-white">
-        <Container>
-          <div className="max-w-3xl">
-            <div className="mb-8 flex items-start gap-3 rounded-2xl border border-sun-200 bg-sun-50 p-4 text-xs leading-relaxed text-amber-900">
+      <section className="ed-section-tight bg-paper">
+        <Container className="grid gap-8 lg:grid-cols-[1fr_290px] lg:gap-12">
+          <div className="ed-panel max-w-3xl">
+            <div className="mb-8 flex items-start gap-3 rounded-2xl border border-sun-300/60 bg-sun-50 p-4 text-xs leading-relaxed text-[#7a4d0d]">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <p>
-                <strong className="font-semibold">Draft for review.</strong> Items in square brackets must be
+                <strong className="font-bold">Draft for review.</strong> Items in square brackets must be
                 completed by the company, and this notice should be reviewed by its legal adviser before it is
                 relied upon.
               </p>
             </div>
 
-            <div className="prose-jsd">
+            <div className="prose-editorial">
               <h2>1. Who we are</h2>
               <p>
                 This website is operated by {site.legalName}, which trades as JSD Paints. Registered address:{" "}
@@ -111,8 +129,8 @@ export default function PrivacyPolicyPage() {
               <h2>8. Your rights</h2>
               <p>
                 You may ask us to show, correct or delete the enquiry details we hold about you, or to stop contacting
-                you about an enquiry. Contact us by phone or WhatsApp at {site.whatsapp.display}
-                {" "}or by email at [company email address to be added].
+                you about an enquiry. Contact us by phone or WhatsApp at {site.whatsapp.display}{" "}
+                or by email at [company email address to be added].
               </p>
 
               <h2>9. Changes to this notice</h2>
@@ -120,6 +138,56 @@ export default function PrivacyPolicyPage() {
               <p className="text-xs text-ink-muted">Last updated: [date to be added on publication]</p>
             </div>
           </div>
+
+          <aside className="space-y-5 lg:sticky lg:top-28 lg:self-start">
+            <div className="ed-quote-panel relative overflow-hidden rounded-[1.5rem] p-5 shadow-editorial sm:p-6">
+              <div aria-hidden="true" className="ed-ring -right-16 -top-16 h-48 w-48 text-white" />
+              <div className="relative">
+                <span className="ed-eyebrow ed-eyebrow--light text-[9px] text-white/75">Privacy questions?</span>
+                <h2 className="mt-2 font-display text-[1.3rem] font-extrabold tracking-[-0.03em] text-white">Talk to the team.</h2>
+                <p className="mt-2 text-[13px] leading-relaxed text-white/72">
+                  Ask us how your enquiry details are used, stored or removed.
+                </p>
+                <div className="mt-4 flex flex-col gap-2">
+                  <Button href="/contact" variant="accent" size="md" className="w-full">
+                    Contact us
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Button>
+                  <a
+                    href={`https://wa.me/${site.whatsapp.number}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ed-btn ed-btn--outline-white ed-btn--md w-full"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    WhatsApp
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            <div className="ed-panel !p-5">
+              <span className="ed-eyebrow text-[9px] text-cobalt">Explore JSD Paints</span>
+              <ul className="mt-4 space-y-2.5">
+                {[
+                  { label: "Product catalogue", href: "/products" },
+                  { label: "Business opportunities", href: "/business-opportunities" },
+                  { label: "About the company", href: "/about" },
+                ].map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} className="flex items-center justify-between gap-2 text-[13px] font-bold text-ink transition-colors hover:text-cobalt">
+                      {item.label}
+                      <ArrowRight className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              <a href={`tel:${site.phones[0].tel}`} className="mt-4 inline-flex items-center gap-2 text-xs font-bold text-ink-soft hover:text-cobalt">
+                <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                {site.phones[0].display}
+              </a>
+            </div>
+          </aside>
         </Container>
       </section>
     </>

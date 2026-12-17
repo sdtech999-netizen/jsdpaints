@@ -28,14 +28,22 @@ export default async function ManagedPage({ params }: { params: Promise<{ slug: 
   }
 
   return (
-    <section className="section-tight bg-white">
-      <Container>
-        <Breadcrumbs items={[{ label: page.title }]} />
-        <h1 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{page.title}</h1>
-        <div className="mt-8 max-w-3xl">
-          <PageBlocks blocks={page.blocks} />
-        </div>
-      </Container>
-    </section>
+    <>
+      <section className="ed-hero ed-hero--cream overflow-hidden">
+        <Container className="ed-hero__inner relative z-10">
+          <Breadcrumbs items={[{ label: page.title }]} />
+          <span className="ed-eyebrow ed-eyebrow--coral text-coral">JSD Paints</span>
+          <h1 className="ed-title mt-5 max-w-4xl text-ink">{page.title}</h1>
+        </Container>
+        <div className="ed-stripe relative z-10" aria-hidden="true" />
+      </section>
+      <section className="ed-section-tight bg-paper">
+        <Container>
+          <div className="ed-panel mx-auto max-w-4xl">
+            <PageBlocks blocks={page.blocks} />
+          </div>
+        </Container>
+      </section>
+    </>
   );
 }

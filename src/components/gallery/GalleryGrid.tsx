@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import { galleryItems } from "@/data/gallery";
 import { SafeImage } from "@/components/ui/SafeImage";
 import { cn } from "@/lib/utils";
@@ -72,7 +72,7 @@ export function GalleryGrid() {
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter gallery">
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Filter gallery">
         {categories.map((category) => (
           <button
             key={category}
@@ -82,25 +82,20 @@ export function GalleryGrid() {
               setActive(null);
             }}
             aria-pressed={filter === category}
-            className={cn(
-              "rounded-full px-3.5 py-2 text-xs font-semibold transition-colors",
-              filter === category
-                ? "bg-brand-600 text-white"
-                : "border border-line bg-white text-ink-soft hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700",
-            )}
+            className="ed-filter-chip"
           >
             {category}
           </button>
         ))}
       </div>
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
         {filtered.map((item, index) => (
           <button
             key={`${item.src}-${item.caption}`}
             type="button"
             onClick={(event) => open(index, event.currentTarget)}
-            className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-cloud text-left focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="group relative aspect-[4/3.35] overflow-hidden rounded-[1.35rem] border border-ink/8 bg-cloud text-left shadow-soft transition-all duration-500 hover:-translate-y-1 hover:shadow-editorial focus-visible:ring-2 focus-visible:ring-cobalt"
             aria-label={`Open image: ${item.caption}`}
           >
             <SafeImage
@@ -108,34 +103,36 @@ export function GalleryGrid() {
               alt={item.alt}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-105"
+              className="object-cover transition-transform duration-700 group-hover:scale-[1.06]"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/70 via-transparent to-transparent opacity-80 transition-opacity group-hover:opacity-95" />
-            <div className="absolute inset-x-3 bottom-3">
-              <p className="text-[11px] font-semibold leading-snug text-white">
-                {item.caption}
-              </p>
-              <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-white/65">
-                {item.authentic ? "JSD company photo" : "Representative image"}
-              </p>
-            </div>
+            <div
+              className="absolute inset-0 bg-gradient-to-t from-[#06192b]/85 via-[#06192b]/10 to-transparent opacity-90 transition-opacity group-hover:opacity-100"
+              aria-hidden="true"
+            />
             <span
               className={cn(
-                "absolute left-2.5 top-2.5 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider",
-                item.authentic
-                  ? "bg-brand-600/90 text-white"
-                  : "bg-white/90 text-ink",
+                "absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[8px] font-extrabold uppercase tracking-[0.08em] backdrop-blur",
+                item.authentic ? "bg-sun-400 text-navy" : "bg-white/90 text-ink",
               )}
             >
-              {item.authentic ? "JSD" : "Stock"}
+              {item.authentic ? "JSD company photo" : "Representative"}
             </span>
+            <span className="absolute right-2.5 top-2.5 inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/15 text-white opacity-0 ring-1 ring-white/25 backdrop-blur transition-opacity group-hover:opacity-100">
+              <Maximize2 className="h-3 w-3" aria-hidden="true" />
+            </span>
+            <div className="absolute inset-x-3 bottom-3">
+              <p className="text-[11px] font-bold leading-snug text-white">{item.caption}</p>
+              <p className="mt-0.5 text-[8px] font-semibold uppercase tracking-[0.1em] text-white/55">
+                {item.authentic ? "JSD company photograph" : "Representative image"}
+              </p>
+            </div>
           </button>
         ))}
       </div>
 
       {current ? (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/85 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#06192b]/90 p-4 backdrop-blur-md"
           role="dialog"
           aria-modal="true"
           aria-label={current.caption}
@@ -143,10 +140,10 @@ export function GalleryGrid() {
         >
           <div
             ref={dialogRef}
-            className="relative w-full max-w-4xl rounded-3xl bg-white p-3 shadow-card sm:p-4"
+            className="relative w-full max-w-4xl rounded-[1.6rem] bg-paper p-3 shadow-editorial sm:p-4"
             onClick={(event) => event.stopPropagation()}
           >
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-cloud sm:aspect-[16/10]">
+            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[1.2rem] bg-cloud sm:aspect-[16/10]">
               <SafeImage
                 src={current.src}
                 alt={current.alt}
@@ -155,10 +152,10 @@ export function GalleryGrid() {
                 className="object-contain"
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1 pt-4">
               <div>
-                <p className="text-sm font-bold text-ink">{current.caption}</p>
-                <p className="text-[11px] text-ink-muted">
+                <p className="font-display text-sm font-extrabold tracking-[-0.01em] text-ink">{current.caption}</p>
+                <p className="mt-0.5 text-[11px] text-ink-muted">
                   {current.authentic
                     ? "Photo from JSD company material."
                     : "Representative royalty-free image, not a JSD facility."}
@@ -168,7 +165,7 @@ export function GalleryGrid() {
                 <button
                   type="button"
                   onClick={() => move(-1)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink hover:bg-cloud"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink/10 bg-white text-ink transition-colors hover:bg-cream"
                   aria-label="Previous image"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
@@ -176,7 +173,7 @@ export function GalleryGrid() {
                 <button
                   type="button"
                   onClick={() => move(1)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-line text-ink hover:bg-cloud"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-ink/10 bg-white text-ink transition-colors hover:bg-cream"
                   aria-label="Next image"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
@@ -187,7 +184,7 @@ export function GalleryGrid() {
               ref={closeRef}
               type="button"
               onClick={close}
-              className="absolute -right-2 -top-2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink shadow-lg ring-1 ring-line hover:bg-cloud sm:-right-3 sm:-top-3"
+              className="absolute -right-2 -top-2 inline-flex h-10 w-10 items-center justify-center rounded-full bg-sun-400 text-navy shadow-lg ring-2 ring-paper transition-transform hover:scale-105 sm:-right-3 sm:-top-3"
               aria-label="Close image viewer"
             >
               <X className="h-4 w-4" aria-hidden="true" />

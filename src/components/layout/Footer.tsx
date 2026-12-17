@@ -26,19 +26,22 @@ export function Footer() {
     settings.address.country,
   ];
   const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.address.mapQuery)}`;
+
   return (
-    <footer className="border-t border-line bg-cloud">
-      <div className="mx-auto w-full max-w-7xl px-5 py-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
+    <footer className="ed-footer relative overflow-hidden">
+      <div className="ed-stripe" aria-hidden="true" />
+      <div aria-hidden="true" className="ed-ring -right-24 -top-24 h-80 w-80 text-white" />
+      <div className="ed-container relative py-14 lg:py-20">
+        <div className="grid gap-11 lg:grid-cols-[1.2fr_0.75fr_0.9fr_1.1fr]">
           <div>
-            <Logo />
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-ink-soft">
+            <Logo tone="light" />
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-white/65">
               Decorative paints across economy and premium ranges, together with
               own-brand business opportunities from Jaskan SD Technologies India
               Pvt Ltd.
             </p>
-            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-line bg-white px-3 py-2 text-[11px] font-semibold text-ink-soft">
-              <ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden="true" />
+            <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-[11px] font-semibold text-white/75">
+              <ShieldCheck className="h-4 w-4 text-sun-300" aria-hidden="true" />
               5-year company warranty*
             </div>
             <div className="mt-5 flex flex-wrap gap-2">
@@ -46,23 +49,23 @@ export function Footer() {
                 href={`https://wa.me/${settings.whatsapp.number}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-emerald-600 px-4 text-xs font-semibold text-white transition-colors hover:bg-emerald-700"
+                className="ed-btn ed-btn--whatsapp ed-btn--md"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 WhatsApp
               </a>
               <a
                 href={`tel:${primaryPhone.tel}`}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-xs font-semibold text-ink transition-colors hover:border-brand-200 hover:text-brand-700"
+                className="ed-btn ed-btn--outline-white ed-btn--md"
               >
-                <Phone className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                <Phone className="h-4 w-4" aria-hidden="true" />
                 Call us
               </a>
             </div>
           </div>
 
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-ink">
+            <h2 className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-sun-300">
               Products
             </h2>
             <ul className="mt-4 space-y-2.5">
@@ -70,7 +73,7 @@ export function Footer() {
                 <li key={category.slug}>
                   <Link
                     href={`/products?category=${category.slug}`}
-                    className="text-sm text-ink-soft transition-colors hover:text-brand-700"
+                    className="text-[13px] text-white/65"
                   >
                     {category.name}
                   </Link>
@@ -80,7 +83,7 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-ink">
+            <h2 className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-sun-300">
               Business opportunities
             </h2>
             <ul className="mt-4 space-y-2.5">
@@ -88,41 +91,39 @@ export function Footer() {
                 <li key={plan.slug}>
                   <Link
                     href={`/business-opportunities/${plan.slug}`}
-                    className="group flex items-start gap-1 text-sm text-ink-soft transition-colors hover:text-brand-700"
+                    className="text-[13px] text-white/65"
                   >
-                    <span>
-                      {plan.code} – {plan.name}
-                    </span>
+                    {plan.code} – {plan.name}
                   </Link>
                 </li>
               ))}
             </ul>
-            <h2 className="mt-7 text-xs font-bold uppercase tracking-[0.16em] text-ink">
+            <h2 className="mt-7 text-[10px] font-extrabold uppercase tracking-[0.2em] text-sun-300">
               Company
             </h2>
             <ul className="mt-4 space-y-2.5">
               <li>
-                <Link href="/about" className="text-sm text-ink-soft hover:text-brand-700">
+                <Link href="/about" className="text-[13px] text-white/65">
                   About Us
                 </Link>
               </li>
               <li>
-                <Link href="/gallery" className="text-sm text-ink-soft hover:text-brand-700">
+                <Link href="/gallery" className="text-[13px] text-white/65">
                   Gallery
                 </Link>
               </li>
               <li>
-                <Link href="/blog" className="text-sm text-ink-soft hover:text-brand-700">
+                <Link href="/blog" className="text-[13px] text-white/65">
                   Paint Guides &amp; Blog
                 </Link>
               </li>
               <li>
-                <Link href="/contact" className="text-sm text-ink-soft hover:text-brand-700">
+                <Link href="/contact" className="text-[13px] text-white/65">
                   Contact Us
                 </Link>
               </li>
               <li>
-                <Link href="/privacy-policy" className="text-sm text-ink-soft hover:text-brand-700">
+                <Link href="/privacy-policy" className="text-[13px] text-white/65">
                   Privacy notice
                 </Link>
               </li>
@@ -130,24 +131,24 @@ export function Footer() {
           </div>
 
           <div>
-            <h2 className="text-xs font-bold uppercase tracking-[0.16em] text-ink">
-              Contact
+            <h2 className="text-[10px] font-extrabold uppercase tracking-[0.2em] text-sun-300">
+              Visit / talk to us
             </h2>
-            <div className="mt-4 space-y-4 text-sm text-ink-soft">
+            <div className="mt-4 space-y-4 text-[13px] text-white/65">
               <a
                 href={mapUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-start gap-2.5 transition-colors hover:text-brand-700"
+                className="flex items-start gap-2.5"
               >
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-sun-300" aria-hidden="true" />
                 <span>
                   {addressLines.map((line) => (
                     <span key={line} className="block">
                       {line}
                     </span>
                   ))}
-                  <span className="mt-1 block text-xs text-ink-muted">
+                  <span className="mt-1 block text-xs text-white/40">
                     {settings.address.landmark}
                   </span>
                 </span>
@@ -157,25 +158,23 @@ export function Footer() {
                   <a
                     key={phone.tel}
                     href={`tel:${phone.tel}`}
-                    className="flex items-center gap-2.5 transition-colors hover:text-brand-700"
+                    className="flex items-center gap-2.5"
                   >
-                    <Phone className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+                    <Phone className="h-4 w-4 shrink-0 text-sun-300" aria-hidden="true" />
                     <span>
                       {phone.display}
-                      <span className="ml-1.5 text-[11px] text-ink-muted">
-                        · {phone.label}
-                      </span>
+                      <span className="ml-1.5 text-[11px] text-white/40">– {phone.label}</span>
                     </span>
                   </a>
                 ))}
               </div>
-              <p className="flex items-center gap-2.5 text-sm">
-                <Clock3 className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
+              <p className="flex items-center gap-2.5">
+                <Clock3 className="h-4 w-4 shrink-0 text-sun-300" aria-hidden="true" />
                 Enquiries welcome during business hours
               </p>
               <a
                 href={site.url}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-sun-300"
               >
                 {siteDomain}
                 <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -184,8 +183,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 rounded-2xl border border-line bg-white p-4 text-[11px] leading-relaxed text-ink-muted">
-          <strong className="font-semibold text-ink">Pricing note:</strong>{" "}
+        <div className="mt-12 rounded-2xl border border-white/10 bg-white/[0.04] p-4 text-[11px] leading-relaxed text-white/50">
+          <strong className="font-semibold text-white/80">Pricing note:</strong>{" "}
           Product prices are based on the supplied JSD price list dated{" "}
           {site.priceListDate}. Business plan investment figures are headline
           brochure prices and are indicative only. All pricing, availability and
@@ -194,7 +193,7 @@ export function Footer() {
           current price list; confirm product-wise coverage with the team.
         </div>
 
-        <div className="mt-8 border-t border-line pt-6 text-xs text-ink-muted">
+        <div className="mt-8 border-t border-white/10 pt-6 text-[11px] text-white/45">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p>
               © {new Date().getFullYear()} {site.legalName}. All rights reserved.
@@ -208,12 +207,7 @@ export function Footer() {
             <ul className="mt-4 flex flex-wrap gap-4">
               {settings.social.map((item) => (
                 <li key={item.href}>
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-brand-700 hover:underline"
-                  >
+                  <a href={item.href} target="_blank" rel="noopener noreferrer" className="font-semibold text-sun-300">
                     {item.label}
                   </a>
                 </li>

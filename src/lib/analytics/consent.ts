@@ -15,6 +15,7 @@ export interface ConsentState {
 }
 
 const STORAGE_KEY = "jsd_consent_v1";
+export const CONSENT_VERSION = STORAGE_KEY;
 export const CONSENT_EVENT = "jsd:consent-change";
 
 export function readConsent(): ConsentState | null {

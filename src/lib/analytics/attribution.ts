@@ -56,8 +56,24 @@ export function captureAttribution() {
   }
 }
 
+function readCookie(name: string): string {
+  try {
+    const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${name}=([^;]*)`));
+    return match ? decodeURIComponent(match[1]).slice(0, 200) : "";
+  } catch {
+    return "";
+  }
+}
+
 export function getAttribution(): Attribution {
   if (typeof window === "undefined") return {};
   const stored = readStored();
-  return { ...stored, pagePath: window.location.pathname.slice(0, 300) };
+  const fbp = readCookie("_fbp");
+  const fbc = readCookie("_fbc");
+  return {
+    ...stored,
+    ...(fbp ? { fbp } : {}),
+    ...(fbc ? { fbc } : {}),
+    pagePath: window.location.pathname.slice(0, 300),
+  };
 }

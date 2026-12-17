@@ -37,57 +37,67 @@ const features = [
 
 export function WelcomeSection() {
   return (
-    <section className="section bg-white">
-      <Container className="grid items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
-        <div className="relative mx-auto w-full max-w-[520px] lg:max-w-none">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-line bg-cloud shadow-card">
+    <section className="ed-section overflow-hidden bg-paper">
+      <Container className="grid items-center gap-14 lg:grid-cols-[0.92fr_1.08fr] lg:gap-20">
+        <div className="reveal-ed relative mx-auto w-full max-w-[540px] lg:max-w-none">
+          <div className="ed-parallax relative aspect-[4/5] overflow-hidden rounded-[2.2rem] border border-ink/8 bg-cloud shadow-editorial" data-parallax="0.035">
             <SafeImage
               src={siteImages.welcome.main.src}
               alt={siteImages.welcome.main.alt}
               fill
-              sizes="(max-width: 1024px) 90vw, 44vw"
+              sizes="(max-width: 1024px) 90vw, 42vw"
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink/25 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#071c2f]/35 via-transparent to-transparent" aria-hidden="true" />
+            <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-white/92 px-3.5 py-1.5 text-[10px] font-extrabold uppercase tracking-[0.12em] text-ink backdrop-blur">
+              <Palette className="h-3.5 w-3.5 text-cobalt" aria-hidden="true" />
+              Professional application
+            </span>
           </div>
 
-          <div className="absolute -bottom-7 -right-3 w-[190px] overflow-hidden rounded-2xl border-4 border-white bg-white shadow-card sm:-right-6 sm:w-[220px]">
-            <div className="relative aspect-[4/3]">
+          <div className="absolute -bottom-7 -right-2 w-[46%] max-w-[230px] overflow-hidden rounded-[1.5rem] border-[5px] border-paper bg-white shadow-editorial sm:-right-6">
+            <div className="relative aspect-[4/3.4]">
               <SafeImage
                 src={siteImages.welcome.overlay.src}
                 alt={siteImages.welcome.overlay.alt}
                 fill
-                sizes="220px"
+                sizes="230px"
                 className="object-cover"
               />
             </div>
           </div>
 
-          <div className="absolute -left-3 top-6 rounded-2xl border border-line bg-white px-4 py-3 shadow-soft sm:-left-5">
-            <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-brand-600">
+          <div className="absolute -left-3 top-6 rounded-2xl border border-ink/8 bg-sun-400 px-4 py-3 text-navy shadow-editorial sm:-left-5">
+            <p className="text-[8px] font-extrabold uppercase tracking-[0.18em] text-navy/70">
               Established
             </p>
-            <p className="mt-0.5 font-display text-xl font-extrabold leading-none text-ink">
+            <p className="mt-0.5 font-display text-[1.55rem] font-extrabold leading-none tracking-[-0.04em]">
               2013
             </p>
-            <p className="mt-1 text-[10px] font-medium text-ink-muted">
+            <p className="mt-1 text-[9px] font-semibold text-navy/70">
               Chennai, Tamil Nadu
             </p>
           </div>
 
-          <div className="absolute bottom-8 left-4 inline-flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-ink backdrop-blur">
-            <Palette className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
-            Professional application
+          <div className="absolute -right-1 top-1/2 hidden -translate-y-1/2 flex-col gap-2 rounded-full border border-ink/8 bg-paper p-2 shadow-soft sm:flex">
+            {["#1673B9", "#F6B943", "#E2725B", "#2E8B8B", "#7B4E8C"].map((color) => (
+              <span
+                key={color}
+                className="h-4 w-4 rounded-full ring-2 ring-white"
+                style={{ backgroundColor: color }}
+                aria-hidden="true"
+              />
+            ))}
           </div>
         </div>
 
-        <div>
+        <div className="reveal-ed reveal-d1">
           <SectionHeading
             eyebrow="Welcome to JSD Paints"
             title={
               <>
                 A paint brand built around{" "}
-                <span className="text-brand-600">colour, capability</span> and
+                <span className="text-cobalt">colour, capability</span> and
                 business support.
               </>
             }
@@ -111,18 +121,17 @@ export function WelcomeSection() {
             </p>
           </div>
 
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="mt-8 grid gap-x-6 gap-y-5 sm:grid-cols-2">
             {features.map((feature) => (
-              <div
-                key={feature.title}
-                className="flex items-start gap-3 rounded-2xl border border-line bg-white p-3.5 shadow-sm"
-              >
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <div key={feature.title} className="flex items-start gap-3">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-cream text-cobalt">
                   <feature.icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="text-sm font-bold text-ink">{feature.title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-ink-soft">
+                  <p className="font-display text-[13px] font-extrabold tracking-[-0.01em] text-ink">
+                    {feature.title}
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-soft">
                     {feature.text}
                   </p>
                 </div>
@@ -130,14 +139,14 @@ export function WelcomeSection() {
             ))}
           </div>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-9 flex flex-wrap items-center gap-4">
             <Button href="/about" variant="primary" size="md">
               About JSD Paints
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
             <Link
               href="/contact"
-              className="inline-flex h-11 items-center gap-1 px-2 text-sm font-semibold text-brand-700 hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm font-extrabold text-cobalt hover:underline"
             >
               Talk to our team
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

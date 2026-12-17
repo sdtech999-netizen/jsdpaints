@@ -15,25 +15,18 @@ export default function SiteError({
   }, [error]);
 
   return (
-    <section className="section bg-white">
+    <section className="ed-hero ed-hero--cream flex min-h-[60vh] items-center">
       <div className="mx-auto max-w-xl px-6 py-24 text-center">
-        <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-600">Temporary issue</p>
-        <h1 className="mt-3 font-display text-3xl font-extrabold text-ink">This page is temporarily unavailable</h1>
-        <p className="mt-3 text-sm leading-relaxed text-ink-soft">
+        <span className="ed-eyebrow ed-eyebrow--coral text-coral">Temporary issue</span>
+        <h1 className="ed-title mt-4 text-ink">This page is temporarily unavailable</h1>
+        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-ink-soft">
           We&apos;re having trouble loading this content right now. Please try again in a moment.
         </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => reset()}
-            className="inline-flex h-11 items-center rounded-full bg-brand-600 px-6 text-sm font-semibold text-white"
-          >
+        <div className="mt-7 flex flex-wrap justify-center gap-2">
+          <button type="button" onClick={() => reset()} className="ed-btn ed-btn--primary ed-btn--md">
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex h-11 items-center rounded-full border border-line bg-white px-6 text-sm font-semibold text-ink"
-          >
+          <a href="/" className="ed-btn ed-btn--secondary ed-btn--md">
             Go to homepage
           </a>
         </div>

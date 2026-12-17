@@ -351,6 +351,154 @@ export const siteImages = {
   testimonials: {
     portraits: [],
   },
+
+  /** Genuine JSD brand asset used in the header and footer lockup. */
+  brand: {
+    logo: {
+      src: "/images/jsd-logo.webp",
+      alt: "JSD Paints logo — Colour Your World",
+      credit: "JSD Paints company material",
+      companyPhoto: true,
+    } satisfies SiteImage,
+  },
+
+  /** Authentic pack photographs used only as secondary product-card overlays. */
+  packs: {
+    dampProof: {
+      src: "/images/pack-damp-proof.webp",
+      alt: "JSD damp proof, cooling and terrace paint bucket",
+      credit: "JSD Paints company material",
+      companyPhoto: true,
+    } satisfies SiteImage,
+  },
+
+  /**
+   * Application and mood photography for product cards and editorial collages.
+   * These are royalty-free stock photographs used to illustrate the surface
+   * or room type; they are never presented as specific JSD product packs.
+   */
+  applications: {
+    livingBlue: {
+      src: "/images/editorial/living-blue.webp",
+      alt: "Living room with a deep blue painted accent wall and modern media unit",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    livingOrange: {
+      src: "/images/editorial/living-orange.webp",
+      alt: "Bright living room with a warm terracotta orange painted feature wall",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    livingGreen: {
+      src: "/images/editorial/living-green.webp",
+      alt: "Fresh living room with a soft green painted wall and natural light",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    bedroomBlue: {
+      src: "/images/editorial/bedroom-blue.webp",
+      alt: "Bedroom with a bold cobalt blue painted accent wall",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    bedroomGreen: {
+      src: "/images/editorial/bedroom-green.webp",
+      alt: "Minimal bedroom with a deep green painted accent wall",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    bedroomYellow: {
+      src: "/images/editorial/bedroom-yellow.webp",
+      alt: "Warm bedroom interior with a mustard yellow painted wall",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    exteriorYellow: {
+      src: "/images/editorial/exterior-yellow.webp",
+      alt: "Sunny yellow painted house exterior with a contrasting front door",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    exteriorVilla: {
+      src: "/images/editorial/exterior-villa.webp",
+      alt: "Traditional white and blue painted house exterior in India",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    painterWall: {
+      src: "/images/editorial/painter-wall.webp",
+      alt: "Painter applying a fresh coat to an interior wall with a roller",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    painterRoller: {
+      src: "/images/editorial/painter-roller.webp",
+      alt: "Close-up of a roller applying a soft grey-blue paint to a wall",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    ceilingWhite: {
+      src: "/images/editorial/ceiling-white.webp",
+      alt: "Bright white ceiling in a finished, softly lit interior",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    swatchesFan: {
+      src: "/images/editorial/swatches-fan.webp",
+      alt: "Paint colour swatch fan for base and tinting selection",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    roofFinish: {
+      src: "/images/editorial/roof-finish.webp",
+      alt: "Worker finishing a protected terrace roof surface",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    roofTerrace: {
+      src: "/images/editorial/roof-terrace.webp",
+      alt: "Worker applying a protective coating across a sunlit terrace roof",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    roofKneel: {
+      src: "/images/editorial/roof-kneel.webp",
+      alt: "Worker laying a waterproofing membrane on a sunlit terrace",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    roofTorch: {
+      src: "/images/editorial/roof-torch.webp",
+      alt: "Worker applying a torch-down waterproofing membrane on a roof",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    floorConcrete: {
+      src: "/images/editorial/floor-concrete.webp",
+      alt: "Finished smooth concrete floor surface in a bright interior",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    exteriorPrimerLadder: {
+      src: "/images/editorial/ext-primer-ladder.webp",
+      alt: "Painter on a ladder refreshing an exterior building wall",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    exteriorPrimerScaffold: {
+      src: "/images/editorial/ext-primer-scaffold.webp",
+      alt: "Painter on scaffolding applying a fresh coat to an exterior wall",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+    exteriorPrimerHouse: {
+      src: "/images/editorial/ext-primer-house.webp",
+      alt: "Painter applying a fresh coat to the exterior of a house",
+      licence: PEXELS_LICENCE,
+      replaceWithCompanyPhoto: true,
+    } satisfies SiteImage,
+  },
 } as const;
 
 export type SiteImages = typeof siteImages;

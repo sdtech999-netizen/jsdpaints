@@ -28,10 +28,12 @@ const iconMap = {
 export function CategoryCard({
   category,
   count,
+  emphasis = "default",
   className,
 }: {
   category: CategoryView;
   count: number;
+  emphasis?: "default" | "feature" | "wide";
   className?: string;
 }) {
   const Icon = iconMap[(category.icon ?? "") as keyof typeof iconMap] ?? PaintRoller;
@@ -40,40 +42,43 @@ export function CategoryCard({
     <Link
       href={`/products?category=${category.slug}`}
       className={cn(
-        "group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-brand-200 hover:shadow-card",
+        "ed-cat-card group",
+        emphasis === "feature" && "ed-cat-card--feature",
+        emphasis === "wide" && "ed-cat-card--wide",
         className,
       )}
     >
-      <div className="relative aspect-[4/3] overflow-hidden bg-cloud">
-        {category.image ? (
-          <SafeImage
-            src={category.image}
-            alt={category.imageAlt ?? category.name}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : null}
-        <div className="absolute inset-0 bg-gradient-to-t from-ink/55 via-ink/5 to-transparent" />
-        <span
-          className="absolute left-3 top-3 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/95 shadow-sm backdrop-blur"
-          style={{ color: category.accent ?? "#1673B9" }}
-        >
-          <Icon className="h-[18px] w-[18px]" aria-hidden="true" />
+      {category.image ? (
+        <SafeImage
+          src={category.image}
+          alt={category.imageAlt ?? category.name}
+          fill
+          sizes="(max-width: 768px) 50vw, 30vw"
+          className="object-cover"
+        />
+      ) : null}
+      <span className="ed-cat-card__shade" aria-hidden="true" />
+      <span
+        className="ed-cat-card__icon"
+        style={{ color: category.accent ?? "#1673B9" }}
+        aria-hidden="true"
+      >
+        <Icon className="h-[18px] w-[18px]" />
+      </span>
+      <span className="ed-cat-card__count">{count} products</span>
+      <span className="ed-cat-card__body">
+        <span className="flex items-end justify-between gap-3">
+          <span className="block max-w-[86%] font-display text-[1.05rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-white sm:text-[1.3rem]">
+            {category.name}
+          </span>
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/25 backdrop-blur transition-all duration-300 group-hover:bg-sun-400 group-hover:text-ink">
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+          </span>
         </span>
-        <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-bold text-ink backdrop-blur">
-          {count} products
+        <span className="mt-2 line-clamp-2 block text-[11px] leading-relaxed text-white/75 sm:text-xs">
+          {category.short}
         </span>
-      </div>
-
-      <div className="flex flex-1 flex-col p-4">
-        <h3 className="text-sm font-bold leading-snug text-ink sm:text-base">{category.name}</h3>
-        <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-ink-soft sm:text-sm">{category.short}</p>
-        <span className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-brand-600">
-          Explore products
-          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-        </span>
-      </div>
+      </span>
     </Link>
   );
 }

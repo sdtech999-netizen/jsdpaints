@@ -61,7 +61,12 @@ const sentKeys = new Set<string>();
  * integration. Returns false when consent is missing, the event was already
  * sent, or no integration is loaded.
  */
-export function trackEvent(name: JsdEventName, params: Params = {}, dedupeKey?: string): boolean {
+export function trackEvent(
+  name: JsdEventName,
+  params: Params = {},
+  dedupeKey?: string,
+  options?: { eventId?: string },
+): boolean {
   if (typeof window === "undefined") return false;
 
   if (dedupeKey) {
@@ -90,8 +95,9 @@ export function trackEvent(name: JsdEventName, params: Params = {}, dedupeKey?: 
   if (consent.marketing) {
     if (typeof window.fbq === "function") {
       const standard = META_STANDARD[name];
-      if (standard) window.fbq("track", standard, cleanParams);
-      else window.fbq("trackCustom", name, cleanParams);
+      const metaOptions = options?.eventId ? { eventID: options.eventId } : undefined;
+      if (standard) window.fbq("track", standard, cleanParams, metaOptions);
+      else window.fbq("trackCustom", name, cleanParams, metaOptions);
       dispatched = true;
     }
 

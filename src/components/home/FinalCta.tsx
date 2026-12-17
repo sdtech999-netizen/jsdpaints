@@ -11,43 +11,70 @@ export function FinalCta() {
   );
 
   return (
-    <section id="contact" className="scroll-mt-28 bg-cloud pb-16 pt-14 sm:pb-20 sm:pt-16">
-      <Container className="grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
+    <section id="contact" className="ed-hero ed-hero--dark ed-section scroll-mt-24">
+      <div aria-hidden="true" className="ed-pattern-grid pointer-events-none absolute inset-0 opacity-40" />
+      <div aria-hidden="true" className="ed-dab -left-20 top-20 h-80 w-80 bg-sun-400/20 blur-3xl" />
+      <div aria-hidden="true" className="ed-ring -bottom-36 right-20 h-[420px] w-[420px] text-white" />
+
+      <Container className="relative z-10 grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700">
-            <span className="h-1.5 w-1.5 rounded-full bg-sun-400" aria-hidden="true" />
+          <span className="ed-eyebrow ed-eyebrow--light text-[10px] text-white/80">
             Talk to the JSD team
           </span>
-          <h2 className="mt-4 text-balance font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            Tell us what you need, and we will guide you to the right product or plan.
+          <h2 className="ed-title mt-5 text-white">
+            Tell us what you need, and we will guide you to the{" "}
+            <span className="text-sun-400">right product or plan.</span>
           </h2>
-          <p className="mt-3 max-w-lg text-sm leading-relaxed text-ink-soft sm:text-base">
+          <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/70 sm:text-[0.95rem]">
             Share the surface, the room or the business plan you are considering. Our team will reply with current
             pricing, pack sizes and the next step.
           </p>
 
-          <ul className="mt-7 space-y-3 text-sm text-ink-soft">
-            <li className="flex items-start gap-3">
-              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-              <span>
-                {site.phones.slice(0, 2).map((phone) => (
-                  <a key={phone.tel} href={`tel:${phone.tel}`} className="mr-4 font-semibold text-ink hover:text-brand-700">
-                    {phone.display}
-                  </a>
-                ))}
+          <div className="mt-8 space-y-3">
+            <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sun-400 text-navy">
+                <Phone className="h-4 w-4" aria-hidden="true" />
               </span>
-            </li>
-            <li className="flex items-start gap-3">
-              <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="font-semibold text-ink hover:text-emerald-700">
-                Chat on WhatsApp: {site.whatsapp.display}
-              </a>
-            </li>
-            <li className="flex items-start gap-3">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-              <span>{addressLines.slice(0, 3).join(", ")}</span>
-            </li>
-          </ul>
+              <div>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-white/50">Call us</p>
+                <p className="mt-1">
+                  {site.phones.slice(0, 2).map((phone, index) => (
+                    <span key={phone.tel}>
+                      {index > 0 ? <span className="mx-2 text-white/25">/</span> : null}
+                      <a href={`tel:${phone.tel}`} className="text-sm font-bold text-white transition-colors hover:text-sun-300">
+                        {phone.display}
+                      </a>
+                    </span>
+                  ))}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal text-white">
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-white/50">WhatsApp</p>
+                <a
+                  href={whatsapp}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-1 block text-sm font-bold text-white transition-colors hover:text-sun-300"
+                >
+                  {site.whatsapp.display}
+                </a>
+              </div>
+            </div>
+            <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.06] p-4 backdrop-blur">
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cobalt text-white ring-1 ring-white/20">
+                <MapPin className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-white/50">Visit</p>
+                <p className="mt-1 text-sm leading-relaxed text-white/80">{addressLines.slice(0, 3).join(", ")}</p>
+              </div>
+            </div>
+          </div>
         </div>
 
         <EnquiryForm

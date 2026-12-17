@@ -2,6 +2,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
+import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import { ConsentBanner } from "@/components/analytics/ConsentBanner";
 import { JsonLd } from "@/components/ui/JsonLd";
@@ -72,6 +73,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       </a>
       <Header />
       <main id="main-content">{children}</main>
+      <noscript>
+        <style>{`.reveal-ed{opacity:1!important;transform:none!important}`}</style>
+      </noscript>
+      <ScrollReveal />
       <Footer />
       <FloatingContact />
       <MobileActionBar />

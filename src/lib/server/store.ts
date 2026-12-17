@@ -1,6 +1,6 @@
 import { appendFile, mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
-import { randomUUID } from "node:crypto";
+import { createHmac, randomUUID } from "node:crypto";
 import type { NormalizedLead } from "@/lib/leads/schema";
 
 /**
@@ -13,8 +13,9 @@ import type { NormalizedLead } from "@/lib/leads/schema";
  *   container with a persistent disk. Serverless platforms usually have a
  *   read-only or ephemeral filesystem, so use a webhook there.
  * - LEAD_WEBHOOK_URL: HTTPS endpoint that receives each lead as JSON (a CRM,
- *   Google Apps Script, Zapier/Make, or your own API). Optional header secret
- *   LEAD_WEBHOOK_SECRET is sent as X-Webhook-Secret.
+ *   Google Apps Script, Zapier/Make, or your own API). LEAD_WEBHOOK_SECRET is
+ *   sent as an HMAC-SHA256 signature by default; set LEAD_WEBHOOK_HMAC_ENABLED=false
+ *   only for a legacy endpoint that needs a static X-Webhook-Secret header.
  *
  * A lead counts as stored only when at least one destination confirms the write.
  * If none does, saveLead throws and the API tells the visitor to use WhatsApp
@@ -69,17 +70,35 @@ async function writeToFile(lead: StoredLead): Promise<boolean> {
   }
 }
 
+export function buildWebhookHeaders(
+  body: string,
+  timestampSeconds = Math.floor(Date.now() / 1000),
+): Record<string, string> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const secret = process.env.LEAD_WEBHOOK_SECRET?.trim();
+  const hmacSetting = process.env.LEAD_WEBHOOK_HMAC_ENABLED?.trim().toLowerCase();
+  const hmacEnabled = !["0", "false", "off", "no"].includes(hmacSetting ?? "");
+  if (secret && hmacEnabled) {
+    const timestamp = String(timestampSeconds);
+    const signature = createHmac("sha256", secret).update(`${timestamp}.${body}`).digest("hex");
+    headers["X-JSD-Timestamp"] = timestamp;
+    headers["X-JSD-Signature"] = `sha256=${signature}`;
+  } else if (secret) {
+    headers["X-Webhook-Secret"] = secret;
+  }
+  return headers;
+}
+
 async function postToWebhook(lead: StoredLead): Promise<boolean> {
   const url = process.env.LEAD_WEBHOOK_URL?.trim();
   if (!url) return false;
   try {
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    const secret = process.env.LEAD_WEBHOOK_SECRET?.trim();
-    if (secret) headers["X-Webhook-Secret"] = secret;
+    const body = JSON.stringify(lead);
+    const headers = buildWebhookHeaders(body);
     const response = await fetch(url, {
       method: "POST",
       headers,
-      body: JSON.stringify(lead),
+      body,
       redirect: "manual",
       signal: AbortSignal.timeout(8000),
     });

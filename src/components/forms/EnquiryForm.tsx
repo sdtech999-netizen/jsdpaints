@@ -19,6 +19,7 @@ import {
   type FieldErrors,
 } from "@/lib/leads/schema";
 import { getAttribution } from "@/lib/analytics/attribution";
+import { CONSENT_VERSION, readConsent } from "@/lib/analytics/consent";
 import { trackEvent } from "@/lib/analytics/track";
 
 /** Form variants map one-to-one onto enquiry types. */
@@ -93,9 +94,8 @@ function emptyValues(defaultPlanSlug: string, variant: EnquiryVariant): Values {
   };
 }
 
-const inputClass =
-  "h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink shadow-sm outline-none transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100 aria-[invalid=true]:border-red-400 aria-[invalid=true]:ring-red-100";
-const labelClass = "mb-1.5 block text-xs font-semibold text-ink-soft";
+const inputClass = "ed-input";
+const labelClass = "ed-label";
 const errorClass = "mt-1 flex items-center gap-1 text-[11px] font-medium text-red-600";
 
 function FieldError({ id, message }: { id: string; message?: string }) {
@@ -170,6 +170,7 @@ export function EnquiryForm({
   }
 
   function buildPayload() {
+    const storedConsent = readConsent();
     return {
       type: variant,
       submissionId,
@@ -188,7 +189,13 @@ export function EnquiryForm({
       volume: variant === "dealer" ? values.volume : "",
       subject: variant === "general" ? values.subject : "",
       website: values.website,
-      consent: values.consent,
+      consent: {
+        contact: values.consent,
+        analytics: storedConsent?.analytics ?? false,
+        marketing: storedConsent?.marketing ?? false,
+        version: CONSENT_VERSION,
+        updatedAt: storedConsent?.updatedAt ?? "",
+      },
     };
   }
 
@@ -216,7 +223,7 @@ export function EnquiryForm({
   function fireSuccessEvents(id: string) {
     const common = { form_type: variant, page_path: window.location.pathname };
     trackEvent("FormSubmissionSuccess", common, id);
-    trackEvent("Lead", { ...common, value: 0, currency: "INR" }, id);
+    trackEvent("Lead", { ...common, value: 0, currency: "INR" }, id, { eventId: id });
     if (variant === "product") {
       trackEvent("ProductEnquiry", { ...common, content_ids: [productSlug] }, id);
     } else if (variant === "business") {
@@ -297,7 +304,7 @@ export function EnquiryForm({
   if (status === "success" || status === "duplicate") {
     return (
       <div
-        className={cn("rounded-3xl border border-emerald-200 bg-emerald-50/60 p-6 sm:p-8", className)}
+        className={cn("ed-success-card", className)}
         role="status"
         aria-live="polite"
       >
@@ -349,7 +356,7 @@ export function EnquiryForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className={cn("relative rounded-3xl border border-line bg-white p-6 shadow-soft sm:p-7", className)}
+      className={cn("ed-form-card", className)}
       noValidate
     >
       <h3 className="font-display text-xl font-bold text-ink">{heading}</h3>
@@ -572,7 +579,7 @@ export function EnquiryForm({
             rows={4}
             value={values.message}
             onChange={(event) => update("message", event.target.value)}
-            className="w-full rounded-xl border border-line bg-white px-3.5 py-3 text-sm text-ink shadow-sm outline-none transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100 aria-[invalid=true]:border-red-400"
+            className="ed-input"
             aria-invalid={Boolean(errors.message)}
             aria-describedby={errors.message ? `${ids.message}-error` : undefined}
             maxLength={LIMITS.message}

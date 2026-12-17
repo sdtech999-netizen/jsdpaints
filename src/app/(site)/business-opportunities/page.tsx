@@ -18,11 +18,13 @@ import { Container } from "@/components/ui/Container";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Button } from "@/components/ui/Button";
 import { SectionHeading } from "@/components/ui/Section";
+import { SafeImage } from "@/components/ui/SafeImage";
 import { FaqAccordion } from "@/components/ui/FaqAccordion";
 import { PlanCard } from "@/components/business/PlanCard";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
 import { plans, planDisclaimer } from "@/data/plans";
 import { site } from "@/data/site";
+import { siteImages } from "@/data/siteImages";
 import { formatINR, whatsappLink } from "@/lib/utils";
 import { JsonLd } from "@/components/ui/JsonLd";
 
@@ -32,40 +34,45 @@ const audiences = [
     title: "Entrepreneurs",
     text: "Starting a paint business from scratch and want a clear, low-risk first step.",
     plan: "plan-d-paint-starter-business",
-    planLabel: "Plan D · Starter Business",
+    planLabel: "Plan D — Starter Business",
+    color: "#2E8B8B",
   },
   {
     icon: Handshake,
     title: "Paint dealers",
     text: "Already trading paint and want own-brand buckets with ready-stock supply.",
     plan: "plan-c-paint-trading-business",
-    planLabel: "Plan C · Trading Business",
+    planLabel: "Plan C — Trading Business",
+    color: "#0E5A96",
   },
   {
     icon: Truck,
     title: "Distributors",
     text: "Supply a local network of shops and contractors and need terms and territory discussed.",
     plan: "plan-c-paint-trading-business",
-    planLabel: "Plan C · Trading Business",
+    planLabel: "Plan C — Trading Business",
+    color: "#E2725B",
   },
   {
     icon: Store,
     title: "Retailers",
     text: "Run a hardware or general store and want to add an own-brand paint counter.",
     plan: "plan-d-paint-starter-business",
-    planLabel: "Plan D · Starter Business",
+    planLabel: "Plan D — Starter Business",
+    color: "#7B4E8C",
   },
   {
     icon: Building2,
     title: "Existing paint shop owners",
     text: "Want to upgrade to an own-brand shop with in-store colour tinting.",
     plan: "plan-b-own-brand-paint-shop",
-    planLabel: "Plan B · Own Brand Paint Shop",
+    planLabel: "Plan B — Own Brand Paint Shop",
+    color: "#B27A18",
   },
 ] as const;
 
 export const metadata: Metadata = {
-  title: "Business Opportunities — Paint Trading, Shop & Manufacturing",
+  title: "Business Opportunities – Paint Trading, Shop & Manufacturing",
   description:
     "Explore four JSD Paints business opportunities: paint starter business, paint trading, own-brand paint shop and a paint manufacturing unit. Compare headline investment, inclusions and support, then request a written quotation.",
   alternates: { canonical: "/business-opportunities" },
@@ -78,30 +85,12 @@ export const metadata: Metadata = {
 };
 
 const comparisonRows = [
-  {
-    label: "Own-brand buckets",
-    values: ["Yes", "Yes", "Yes", "Yes"],
-  },
-  {
-    label: "Ready-stock supply",
-    values: ["Starter stock", "Yes", "Yes", "Produced in-house"],
-  },
-  {
-    label: "Colour tinting setup",
-    values: ["—", "—", "Yes", "—"],
-  },
-  {
-    label: "Manufacturing unit",
-    values: ["—", "—", "—", "Yes"],
-  },
-  {
-    label: "Digital marketing support",
-    values: ["1 month", "1 month", "1 month", "Business setup support"],
-  },
-  {
-    label: "Typical starting point",
-    values: ["New entrant", "Trader / distributor", "Retail shop", "Manufacturer"],
-  },
+  { label: "Own-brand buckets", values: ["Yes", "Yes", "Yes", "Yes"] },
+  { label: "Ready-stock supply", values: ["Starter stock", "Yes", "Yes", "Produced in-house"] },
+  { label: "Colour tinting setup", values: ["—", "—", "Yes", "—"] },
+  { label: "Manufacturing unit", values: ["—", "—", "—", "Yes"] },
+  { label: "Digital marketing support", values: ["1 month", "1 month", "1 month", "Business setup support"] },
+  { label: "Typical starting point", values: ["New entrant", "Trader / distributor", "Retail shop", "Manufacturer"] },
 ];
 
 const generalFaqs = [
@@ -145,40 +134,41 @@ const faqSchema = {
 export default function BusinessOpportunitiesPage() {
   return (
     <>
-      <section className="relative overflow-hidden border-b border-line bg-gradient-to-b from-cloud to-white">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 top-0 h-72 w-72 rounded-full bg-sun-200/30 blur-3xl" />
-        <Container className="relative py-10 sm:py-14">
-          <Breadcrumbs items={[{ label: "Business Opportunities" }]} />
-          <div className="grid items-end gap-8 lg:grid-cols-[1.15fr_0.85fr]">
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-brand-700">
-                <Handshake className="h-3.5 w-3.5" aria-hidden="true" />
+      <section className="ed-hero ed-hero--cobalt overflow-hidden">
+        <div aria-hidden="true" className="ed-pattern-grid pointer-events-none absolute inset-0 opacity-40" />
+        <div aria-hidden="true" className="ed-dab -left-24 top-16 h-80 w-80 bg-sun-400/20 blur-2xl" />
+        <Container className="ed-hero__inner relative z-10">
+          <Breadcrumbs items={[{ label: "Business Opportunities" }]} tone="light" />
+          <div className="grid items-center gap-10 lg:grid-cols-[1.04fr_0.96fr] lg:gap-14">
+            <div className="reveal-ed">
+              <span className="ed-eyebrow ed-eyebrow--light text-[10px] text-white/85">
                 Business opportunities
               </span>
-              <h1 className="mt-4 text-balance font-display text-4xl font-extrabold tracking-tight text-ink sm:text-5xl">
-                Build your own paint business.
+              <h1 className="ed-title mt-5 text-white">
+                Build your own{" "}
+                <span className="text-sun-400">paint business.</span>
               </h1>
-              <p className="mt-3 max-w-xl text-pretty text-base leading-relaxed text-ink-soft sm:text-lg">
+              <p className="mt-4 max-w-xl text-pretty text-[15px] leading-relaxed text-white/78 sm:text-[1.02rem]">
                 Four routes, one starting conversation. Compare a starter model,
                 trading, a retail shop and a full manufacturing unit — then request
                 a written quotation for the plan that fits.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink-soft">
-                  <Store className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                <span className="ed-hero__chip">
+                  <Store className="h-4 w-4 text-sun-300" aria-hidden="true" />
                   Own-brand routes
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink-soft">
-                  <Factory className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                <span className="ed-hero__chip">
+                  <Factory className="h-4 w-4 text-sun-300" aria-hidden="true" />
                   Manufacturing support
                 </span>
-                <span className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-xs font-semibold text-ink-soft">
-                  <TrendingUp className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                <span className="ed-hero__chip">
+                  <TrendingUp className="h-4 w-4 text-sun-300" aria-hidden="true" />
                   From {formatINR(99000)}
                 </span>
               </div>
-              <div className="mt-7 flex flex-col gap-2 sm:flex-row">
-                <Button href="#enquire" variant="primary" size="lg">
+              <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
+                <Button href="#enquire" variant="accent" size="lg">
                   Request a plan discussion
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Button>
@@ -189,7 +179,7 @@ export default function BusinessOpportunitiesPage() {
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-emerald-600 px-6 text-base font-semibold text-white transition-colors hover:bg-emerald-700"
+                  className="ed-btn ed-btn--outline-white ed-btn--lg"
                 >
                   <MessageCircle className="h-4 w-4" aria-hidden="true" />
                   Chat on WhatsApp
@@ -197,54 +187,88 @@ export default function BusinessOpportunitiesPage() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-sun-200 bg-white p-5 shadow-soft">
-              <div className="flex items-center gap-2 text-amber-700">
-                <Info className="h-4 w-4" aria-hidden="true" />
-                <p className="text-xs font-bold uppercase tracking-wider">
-                  Investment transparency
-                </p>
+            <div className="reveal-ed reveal-d1 mx-auto w-full max-w-[520px] lg:max-w-none">
+              <div className="ed-hero__collage">
+                <div className="ed-hero__shot ed-hero__shot--main">
+                  <SafeImage
+                    src={siteImages.business.planA.src}
+                    alt={siteImages.business.planA.alt}
+                    fill
+                    priority
+                    sizes="(max-width: 1024px) 90vw, 44vw"
+                    className="object-cover"
+                  />
+                  <span className="absolute bottom-4 left-4 rounded-full bg-white/92 px-3 py-1.5 text-[9px] font-extrabold uppercase tracking-[0.1em] text-ink backdrop-blur">
+                    Plan A · Paint Manufacturing Unit
+                  </span>
+                </div>
+                <div className="ed-hero__shot ed-hero__shot--small">
+                  <SafeImage
+                    src={siteImages.business.planB.src}
+                    alt={siteImages.business.planB.alt}
+                    fill
+                    sizes="(max-width: 1024px) 34vw, 16vw"
+                    className="object-cover"
+                    style={{ objectPosition: siteImages.business.planB.objectPosition }}
+                  />
+                </div>
+                <div className="ed-hero__note">
+                  <div className="flex items-center gap-2 text-[#a36a12]">
+                    <Info className="h-4 w-4" aria-hidden="true" />
+                    <p className="text-[9px] font-extrabold uppercase tracking-[0.14em]">
+                      Investment transparency
+                    </p>
+                  </div>
+                  <p className="mt-2 text-[11px] leading-relaxed text-ink-soft">
+                    Headline prices are printed brochure figures and are indicative
+                    only. Some brochure totals differ from the headline. No profit,
+                    ROI or payback is guaranteed. Final scope and cost are confirmed
+                    only in a written quotation.
+                  </p>
+                  <Link
+                    href="#disclaimer"
+                    className="mt-2.5 inline-flex items-center gap-1 text-[10px] font-extrabold text-cobalt hover:underline"
+                  >
+                    Read the full note
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">
-                Headline prices are printed brochure figures and are indicative
-                only. Some brochure totals differ from the headline. No profit,
-                ROI or payback is guaranteed. Final scope and cost are confirmed
-                only in a written quotation.
-              </p>
-              <Link
-                href="#disclaimer"
-                className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline"
-              >
-                Read the full note
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
             </div>
           </div>
         </Container>
+        <div className="ed-stripe relative z-10" aria-hidden="true" />
       </section>
 
-      <section className="section-tight bg-white" aria-labelledby="audiences-heading">
+      <section className="ed-section-tight bg-paper" aria-labelledby="audiences-heading">
         <Container>
           <SectionHeading
             eyebrow="Who it is for"
             title={
               <>
                 <span id="audiences-heading">Choose the route that fits how you</span>{" "}
-                <span className="text-brand-600">want to sell.</span>
+                <span className="text-cobalt">want to sell.</span>
               </>
             }
             description="Five typical starting points. Each one points to the plan most often considered for it. Suitability is confirmed in the discussion."
           />
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             {audiences.map((audience) => (
-              <li key={audience.title} className="flex flex-col rounded-2xl border border-line bg-white p-5 shadow-sm">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
+              <li
+                key={audience.title}
+                className="reveal-ed flex flex-col rounded-[1.5rem] border border-ink/8 bg-white p-5 shadow-soft"
+              >
+                <span
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-2xl"
+                  style={{ backgroundColor: `${audience.color}16`, color: audience.color }}
+                >
                   <audience.icon className="h-5 w-5" aria-hidden="true" />
                 </span>
-                <h3 className="mt-3 text-sm font-bold text-ink">{audience.title}</h3>
+                <h3 className="mt-4 font-display text-[15px] font-extrabold tracking-[-0.01em] text-ink">{audience.title}</h3>
                 <p className="mt-1.5 flex-1 text-xs leading-relaxed text-ink-soft">{audience.text}</p>
                 <Link
                   href={`/business-opportunities/${audience.plan}`}
-                  className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-brand-700 hover:underline"
+                  className="mt-4 inline-flex items-center gap-1 text-[10px] font-extrabold text-cobalt hover:underline"
                 >
                   {audience.planLabel}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -255,19 +279,19 @@ export default function BusinessOpportunitiesPage() {
         </Container>
       </section>
 
-      <section className="section-tight bg-white">
+      <section className="ed-section bg-white">
         <Container>
           <SectionHeading
             eyebrow="The four plans"
             title={
               <>
                 Start where your business{" "}
-                <span className="text-brand-600">actually is.</span>
+                <span className="text-cobalt">actually is.</span>
               </>
             }
             description="Each plan is a different model, not a bigger version of the same thing. Read the scope before comparing the headline figure."
           />
-          <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
             {plans.map((plan) => (
               <PlanCard key={plan.slug} plan={plan} />
             ))}
@@ -275,50 +299,48 @@ export default function BusinessOpportunitiesPage() {
         </Container>
       </section>
 
-      <section className="section-tight bg-cloud">
+      <section className="ed-section-tight bg-cream">
         <Container>
           <SectionHeading
             eyebrow="Side by side"
-            title="Compare the plan models"
+            title={
+              <>
+                Compare the <span className="text-cobalt">plan models.</span>
+              </>
+            }
             description="A simple view of what each route is designed for. Inclusions and equipment are confirmed in the written quotation."
           />
-          <div className="mt-8 overflow-x-auto rounded-3xl border border-line bg-white shadow-sm">
+          <div className="ed-table-wrap mt-9 shadow-soft">
             <table className="w-full min-w-[760px] border-collapse text-sm">
               <thead>
-                <tr className="border-b border-line bg-[#F9FBFD] text-left">
-                  <th scope="col" className="px-5 py-4 text-xs font-bold uppercase tracking-wider text-ink-muted">
+                <tr className="border-b border-ink/10 bg-paper text-left">
+                  <th scope="col" className="px-5 py-4 text-[10px] font-extrabold uppercase tracking-[0.14em] text-ink-muted">
                     Feature
                   </th>
                   {plans.map((plan) => (
                     <th key={plan.slug} scope="col" className="px-4 py-4">
-                      <span className="block text-[10px] font-bold uppercase tracking-wider text-brand-600">
-                        {plan.code}
-                      </span>
-                      <span className="block text-sm font-bold text-ink">{plan.shortName}</span>
-                      <span className="mt-0.5 block text-xs font-semibold text-ink-soft">
-                        {formatINR(plan.headline)}
-                      </span>
+                      <span className="block text-[9px] font-extrabold uppercase tracking-[0.14em] text-cobalt">{plan.code}</span>
+                      <span className="mt-0.5 block text-sm font-extrabold text-ink">{plan.shortName}</span>
+                      <span className="mt-0.5 block text-xs font-semibold text-ink-soft">{formatINR(plan.headline)}</span>
                     </th>
                   ))}
                 </tr>
               </thead>
               <tbody>
                 {comparisonRows.map((row) => (
-                  <tr key={row.label} className="border-b border-line/70 last:border-0">
-                    <th scope="row" className="px-5 py-3.5 text-left text-xs font-semibold text-ink-soft">
+                  <tr key={row.label} className="border-b border-ink/8 last:border-0">
+                    <th scope="row" className="px-5 py-3.5 text-left text-xs font-bold text-ink-soft">
                       {row.label}
                     </th>
                     {row.values.map((value, index) => (
                       <td key={`${row.label}-${index}`} className="px-4 py-3.5 text-sm text-ink">
                         {value === "Yes" ? (
-                          <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700">
+                          <span className="inline-flex items-center gap-1.5 font-bold text-[#1f6969]">
                             <Check className="h-4 w-4" aria-hidden="true" />
                             Included
                           </span>
                         ) : (
-                          <span className={value === "—" ? "text-ink-muted" : "text-ink-soft"}>
-                            {value}
-                          </span>
+                          <span className={value === "—" ? "text-ink-muted" : "text-ink-soft"}>{value}</span>
                         )}
                       </td>
                     ))}
@@ -328,7 +350,7 @@ export default function BusinessOpportunitiesPage() {
             </table>
           </div>
           <p className="mt-3 text-[11px] leading-relaxed text-ink-muted">
-            “Included” reflects the scope described in the current JSD brochure and
+            &ldquo;Included&rdquo; reflects the scope described in the current JSD brochure and
             plan pages. Equipment models, quantities and stock are confirmed in
             the quotation. Plan A&apos;s brochure breakdown totals ₹11,59,377 while
             the headline is ₹10,99,000 — both figures are shown transparently.
@@ -336,16 +358,21 @@ export default function BusinessOpportunitiesPage() {
         </Container>
       </section>
 
-      <section className="section-tight bg-white">
+      <section className="ed-section bg-paper">
         <Container>
-          <div className="grid gap-8 lg:grid-cols-[1fr_1fr]">
+          <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
             <div>
               <SectionHeading
                 eyebrow="How the conversation works"
-                title="A clear path from enquiry to quotation."
+                title={
+                  <>
+                    A clear path from enquiry to{" "}
+                    <span className="text-cobalt">quotation.</span>
+                  </>
+                }
                 description="No instant purchase and no guaranteed outcome. The process is designed to give you the information you need to make a commercial decision."
               />
-              <div className="mt-6 space-y-4">
+              <div className="mt-7 space-y-5">
                 {[
                   {
                     title: "Share your requirement",
@@ -364,51 +391,56 @@ export default function BusinessOpportunitiesPage() {
                     text: "Review the quotation with your own advisers before committing. Nothing is purchased through this website.",
                   },
                 ].map((step, index) => (
-                  <div key={step.title} className="flex gap-3.5">
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-xs font-extrabold text-white">
-                      {index + 1}
+                  <div key={step.title} className="flex gap-4">
+                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cobalt font-display text-[11px] font-extrabold text-white">
+                      0{index + 1}
                     </span>
                     <div>
-                      <p className="text-sm font-bold text-ink">{step.title}</p>
-                      <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">{step.text}</p>
+                      <p className="font-display text-[14px] font-extrabold tracking-[-0.01em] text-ink">{step.title}</p>
+                      <p className="mt-1 text-[13px] leading-relaxed text-ink-soft">{step.text}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
 
-            <EnquiryForm
-              variant="business"
-              title="Request a business plan discussion"
-              description="Share a few details and the team will respond with current plan information and a written quotation."
-            />
+            <div id="enquire" className="scroll-mt-28">
+              <EnquiryForm
+                variant="business"
+                title="Request a business plan discussion"
+                description="Share a few details and the team will respond with current plan information and a written quotation."
+              />
+            </div>
           </div>
         </Container>
       </section>
 
-      <section className="section-tight bg-cloud" id="dealers">
-        <Container className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12">
+      <section className="ed-hero ed-hero--dark ed-section scroll-mt-24" id="dealers">
+        <div aria-hidden="true" className="ed-pattern-grid pointer-events-none absolute inset-0 opacity-35" />
+        <div aria-hidden="true" className="ed-dab -left-16 bottom-0 h-72 w-72 bg-sun-400/20 blur-3xl" />
+        <Container className="relative z-10 grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
           <div>
             <SectionHeading
               eyebrow="Dealers & distributors"
+              tone="light"
               title={
                 <>
-                  Supply paint to your <span className="text-brand-600">network.</span>
+                  Supply paint to your <span className="text-sun-400">network.</span>
                 </>
               }
               description="Already selling paint or supplying shops and contractors? Tell us about your business and the volume you handle. We will discuss dealer and distribution terms, territory and the products you want to stock."
             />
-            <ul className="mt-6 space-y-2.5 text-sm text-ink-soft">
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+            <ul className="mt-7 space-y-3 text-sm text-white/75">
+              <li className="flex items-start gap-2.5">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-sun-300" aria-hidden="true" />
                 Economy and premium ranges, with pack sizes from 1L to 20L
               </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+              <li className="flex items-start gap-2.5">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-sun-300" aria-hidden="true" />
                 Own-brand options are available under Plan C and Plan B
               </li>
-              <li className="flex items-start gap-2">
-                <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-500" aria-hidden="true" />
+              <li className="flex items-start gap-2.5">
+                <Check className="mt-0.5 h-4 w-4 shrink-0 text-sun-300" aria-hidden="true" />
                 Terms, GST, freight and minimum order quantities are confirmed in writing
               </li>
             </ul>
@@ -421,17 +453,21 @@ export default function BusinessOpportunitiesPage() {
         </Container>
       </section>
 
-      <section className="section-tight bg-[#F7FAFD]">
-        <Container className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
+      <section className="ed-section bg-cream">
+        <Container className="grid gap-10 lg:grid-cols-[0.88fr_1.12fr] lg:gap-16">
           <div>
             <SectionHeading
               eyebrow="Questions before you commit"
-              title="Business plan FAQ"
+              title={
+                <>
+                  Business <span className="text-cobalt">plan FAQ.</span>
+                </>
+              }
               description="Straight answers to the questions we expect before a commercial decision."
             />
-            <div className="mt-6 rounded-2xl border border-sun-200 bg-white p-4">
+            <div className="mt-7 rounded-2xl border border-sun-300/60 bg-sun-50/70 p-4">
               <p className="flex items-start gap-2 text-[11px] leading-relaxed text-ink-soft">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" aria-hidden="true" />
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#a36a12]" aria-hidden="true" />
                 JSD does not guarantee profit, return on investment or payback.
                 Any figures or timelines in brochure material are indicative and
                 must be confirmed in writing.
@@ -442,19 +478,22 @@ export default function BusinessOpportunitiesPage() {
         </Container>
       </section>
 
-      <section className="section-tight bg-white" id="disclaimer">
+      <section className="ed-section-tight bg-white" id="disclaimer">
         <Container>
-          <div className="rounded-3xl border border-line bg-cloud p-6 sm:p-8">
-            <div className="flex items-center gap-2">
-              <Info className="h-5 w-5 text-brand-600" aria-hidden="true" />
-              <h2 className="font-display text-xl font-bold text-ink">
-                Investment and pricing disclaimer
-              </h2>
+          <div className="ed-panel ed-panel--cream">
+            <div className="flex items-center gap-2.5">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-cobalt shadow-soft">
+                <Info className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <span className="ed-eyebrow text-[10px] text-cobalt">Please read</span>
+                <h2 className="mt-1 font-display text-[1.4rem] font-extrabold tracking-[-0.03em] text-ink">
+                  Investment and pricing disclaimer
+                </h2>
+              </div>
             </div>
-            <p className="mt-3 max-w-4xl text-sm leading-relaxed text-ink-soft">
-              {planDisclaimer}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-3">
+            <p className="mt-4 max-w-4xl text-sm leading-relaxed text-ink-soft">{planDisclaimer}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
               <Button href="/contact" variant="primary" size="md">
                 Talk to the JSD team
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -467,7 +506,7 @@ export default function BusinessOpportunitiesPage() {
         </Container>
       </section>
 
-        <JsonLd data={faqSchema} />
+      <JsonLd data={faqSchema} />
     </>
   );
 }
