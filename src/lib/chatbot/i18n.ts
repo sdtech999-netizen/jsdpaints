@@ -2,7 +2,7 @@ export type Locale = "en" | "ta";
 
 const en = {
   appName: "JSD Paints Assistant",
-  appSubtitle: "Free paint guide",
+  appSubtitle: "AI paint guide",
   launcherLabel: "Chat with us",
   openLabel: "Open JSD Paints Assistant chat",
   restartLabel: "Restart conversation",
@@ -19,7 +19,10 @@ const en = {
   sendLabel: "Send message",
   quickRepliesLabel: "Quick replies",
   disclaimer:
-    "Automated guide. Prices are indicative; confirm product details and current prices with JSD Paints.",
+    "AI assistant for JSD Paints. Replies may be automated — verify prices and specifications with JSD. Please don't share passwords, card or payment details.",
+  thinkingLabel: "JSD is typing…",
+  fallbackNotice:
+    "I'm having trouble reaching the AI assistant right now, but I can still help with the options below or connect you with the JSD team.",
 
   welcome:
     "Hi! I'm the JSD Paints Assistant. I can help you explore paints, choose a product, estimate how much paint you need, or connect you with our team. What would you like to do?",
@@ -149,7 +152,7 @@ export type MessageKey = keyof typeof en;
 
 const ta: Record<MessageKey, string> = {
   appName: "JSD Paints Assistant",
-  appSubtitle: "இலவச பெயிண்ட் வழிகாட்டி",
+  appSubtitle: "AI பெயிண்ட் வழிகாட்டி",
   launcherLabel: "அரட்டையிடுங்கள்",
   openLabel: "JSD Paints உதவியாளர் அரட்டையைத் திறக்க",
   restartLabel: "உரையாடலை மறுதொடக்கம் செய்",
@@ -166,7 +169,10 @@ const ta: Record<MessageKey, string> = {
   sendLabel: "செய்தியை அனுப்பு",
   quickRepliesLabel: "விரைவு பதில்கள்",
   disclaimer:
-    "தானியங்கி வழிகாட்டி. விலைகள் தோராயமானவை; பொருள் விவரங்களையும் தற்போதைய விலைகளையும் JSD Paints-யிடம் உறுதிப்படுத்தவும்.",
+    "JSD Paints-க்கான AI உதவியாளர். பதில்கள் தானியங்கியாக இருக்கலாம் — விலை மற்றும் விவரங்களை JSD-யிடம் உறுதிப்படுத்தவும். கடவுச்சொல், கார்டு அல்லது பணம் செலுத்தும் விவரங்களைப் பகிர வேண்டாம்.",
+  thinkingLabel: "JSD பதிலளிக்கிறது…",
+  fallbackNotice:
+    "இப்போது AI உதவியாளரை அணுகுவதில் சிக்கல் உள்ளது, ஆனால் கீழே உள்ள விருப்பங்களில் தொடர்ந்து உதவ முடியும் அல்லது JSD குழுவைத் தொடர்புகொள்ள உதவுவேன்.",
 
   welcome:
     "வணக்கம்! நான் JSD Paints உதவியாளர். பெயிண்ட்களைப் பார்வையிட, பொருத்தமான பொருளைத் தேர்வு செய்ய, தேவையான பெயிண்ட் அளவைக் கணக்கிட, அல்லது எங்கள் குழுவைத் தொடர்புகொள்ள நான் உதவுவேன். நீங்கள் என்ன செய்ய விரும்புகிறீர்கள்?",

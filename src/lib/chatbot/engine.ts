@@ -34,6 +34,7 @@ export interface LinkSpec {
 
 export type BotContent =
   | { kind: "text"; key: MessageKey; params?: Record<string, string | number> }
+  | { kind: "aiText"; text: string }
   | { kind: "product"; slug: string }
   | { kind: "productList"; slugs: string[]; categorySlug?: string }
   | { kind: "links"; links: LinkSpec[] }

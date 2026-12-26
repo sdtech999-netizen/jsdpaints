@@ -356,6 +356,16 @@ function BotMessageView({
   if (content.kind === "support") {
     return <SupportView locale={locale} settings={settings} />;
   }
+  if (content.kind === "aiText") {
+    return (
+      <div className="jsd-chat-msg flex items-start gap-2">
+        <BotAvatar />
+        <div className="max-w-[86%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-md border border-ink/8 bg-white px-3.5 py-2.5 text-[13px] leading-relaxed text-ink shadow-[0_10px_24px_-18px_rgba(11,42,69,0.45)]">
+          {content.text}
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="jsd-chat-msg flex items-start gap-2">
       <BotAvatar />
@@ -376,6 +386,73 @@ function UserMessageView({ text }: { text: string }) {
   );
 }
 
+function MessageContentToHistory(
+  content: BotContent,
+  locale: Locale,
+): string {
+  switch (content.kind) {
+    case "text":
+      return t(locale, content.key, content.params);
+    case "aiText":
+      return content.text;
+    case "product": {
+      const product = getChatProduct(content.slug);
+      if (!product) return "";
+      return `${product.name}. ${product.summary} Available packs: ${product.packs
+        .map((pack) => `${pack.size}${pack.price !== null ? ` ₹${pack.price}` : " price on request"}`)
+        .join(", ")}`;
+    }
+    case "productList":
+      return content.slugs
+        .map((slug) => getChatProduct(slug)?.name)
+        .filter(Boolean)
+        .join(", ");
+    case "links":
+      return content.links
+        .map((link) => t(locale, link.labelKey, link.params))
+        .join("; ");
+    case "support":
+      return "JSD Paints contact options";
+  }
+}
+
+function localSmallTalkReply(value: string, locale: Locale): string | null {
+  const text = value.trim();
+  if (/^(hi+|hii+|hello+|hey+|hlo|vanakkam|vanakam|namaste|namaskar|good\s+(morning|afternoon|evening)|வணக்கம்)[\s!,.?]*$/i.test(text)) {
+    return locale === "ta"
+      ? "வணக்கம்! JSD Paints-க்கு வரவேற்கிறோம். பெயிண்ட்களைப் பார்க்க, பொருளைத் தேர்வு செய்ய, அளவைக் கணக்கிட அல்லது எங்கள் குழுவைத் தொடர்புகொள்ள நான் உதவுவேன். நீங்கள் என்ன அறிய விரும்புகிறீர்கள்?"
+      : "Hello! Welcome to JSD Paints. I can help you explore paints, choose a product, estimate paint quantity, or connect you with our team. What would you like to know?";
+  }
+  if (/^(thanks?|thank\s+you|thanku|nandri|nanri|நன்றி|ok(ay)?|great|nice|super)[\s!,.?]*$/i.test(text)) {
+    return locale === "ta"
+      ? "மிக்க நன்றி! JSD Paints பொருட்கள் அல்லது ஆர்டர் பற்றி வேறு ஏதாவது தேவைப்பட்டால் கேட்கலாம்."
+      : "You're welcome! If you need anything else about JSD Paints products or an order, just ask.";
+  }
+  if (/^(bye+|goodbye|see\s+you|வணக்கம்\s*வைக்கிறேன்)[\s!,.?]*$/i.test(text)) {
+    return locale === "ta"
+      ? "JSD Paints-ஐ பார்வையிட்டதற்கு நன்றி. நல்ல நாள் அமையட்டும்!"
+      : "Thank you for visiting JSD Paints. Have a great day!";
+  }
+  return null;
+}
+
+function getVisitorId(): string {
+  try {
+    const key = "jsd-chat-visitor";
+    const existing = window.localStorage.getItem(key);
+    if (existing && /^[A-Za-z0-9_-]{8,64}$/.test(existing)) return existing;
+    const generated =
+      typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+        ? crypto.randomUUID().replace(/-/g, "")
+        : `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`;
+    const id = generated.slice(0, 32);
+    window.localStorage.setItem(key, id);
+    return id;
+  } catch {
+    return `guest${Date.now().toString(36)}`;
+  }
+}
+
 export function ChatAssistant() {
   const settingsView = usePublicSettings();
   const settings: AssistantSettings = {
@@ -390,11 +467,14 @@ export function ChatAssistant() {
     { id: "bot-welcome", role: "bot", content: initialBotContent },
   ]);
   const [draft, setDraft] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const idCounter = useRef(0);
   const panelRef = useRef<HTMLElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const launcherRef = useRef<HTMLButtonElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const requestSeq = useRef(0);
 
   function nextId() {
     idCounter.current += 1;
@@ -420,6 +500,10 @@ export function ChatAssistant() {
   }
 
   function resetConversation() {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    requestSeq.current += 1;
+    setIsLoading(false);
     idCounter.current = 0;
     setMessages([{ id: nextId(), role: "bot", content: initialBotContent }]);
     setFlow({ name: "menu" });
@@ -469,7 +553,7 @@ export function ChatAssistant() {
       top: body.scrollHeight,
       behavior: reduceMotion ? "auto" : "smooth",
     });
-  }, [messages, flow, locale, isOpen]);
+  }, [messages, flow, locale, isOpen, isLoading]);
 
   function appendBot(contents: BotContent[]) {
     if (!contents.length) return;
@@ -488,6 +572,7 @@ export function ChatAssistant() {
   }
 
   function handleAction(action: string, label: string) {
+    if (isLoading) return;
     setMessages((current) => [
       ...current,
       { id: nextId(), role: "user", text: label },
@@ -496,20 +581,134 @@ export function ChatAssistant() {
     applyResult(result.messages, result.state, result.locale);
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function buildHistory(): Array<{ role: "user" | "assistant"; content: string }> {
+    return messages
+      .slice(-6)
+      .map((message) => ({
+        role: message.role === "user" ? ("user" as const) : ("assistant" as const),
+        content:
+          message.role === "user"
+            ? message.text
+            : MessageContentToHistory(message.content, locale),
+      }))
+      .map((item) => ({ ...item, content: item.content.slice(0, 1000) }))
+      .filter((item) => item.content.trim().length > 0);
+  }
+
+  function shouldUseLocalTextEngine(value: string): boolean {
+    const trimmed = value.trim();
+    if (/^(tamil|தமிழ்|english|en|menu|home|start|restart|cancel|main menu|back to menu|முகப்பு|மெனு)$/i.test(trimmed)) {
+      return true;
+    }
+    if (
+      flow.name === "calc-area" ||
+      flow.name === "calc-coats" ||
+      flow.name === "calc-coverage"
+    ) {
+      if (
+        /^-?\d[\d,]*(\.\d+)?/.test(trimmed) ||
+        /help|measure|don'?t know|do not know|not sure|no idea|whatsapp|support|contact|அளப்பது|அளவீடு|உதவி|தெரியாது|தெரியவில்லை|தொடர்பு/i.test(
+          trimmed,
+        )
+      ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  async function sendToAi(
+    value: string,
+    history: Array<{ role: "user" | "assistant"; content: string }>,
+  ) {
+    const controller = new AbortController();
+    abortRef.current?.abort();
+    abortRef.current = controller;
+    requestSeq.current += 1;
+    const seq = requestSeq.current;
+    const timeout = window.setTimeout(() => controller.abort(), 20_000);
+    try {
+      const response = await fetch("/api/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-jsd-visitor": getVisitorId(),
+        },
+        body: JSON.stringify({
+          message: value,
+          history,
+          locale,
+          site: "website",
+        }),
+        signal: controller.signal,
+      });
+      const data = (await response.json().catch(() => null)) as {
+        ok?: boolean;
+        reply?: string;
+        message?: string;
+      } | null;
+      if (seq !== requestSeq.current) return;
+
+      if (response.ok && data?.ok && typeof data.reply === "string" && data.reply.trim()) {
+        appendBot([{ kind: "aiText", text: data.reply.trim() }]);
+        setFlow({ name: "menu" });
+        return;
+      }
+      if (typeof data?.message === "string" && data.message.trim()) {
+        appendBot([{ kind: "aiText", text: data.message.trim() }]);
+        setFlow({ name: "menu" });
+        return;
+      }
+      throw new Error("empty reply");
+    } catch {
+      if (seq !== requestSeq.current) return;
+      const fallback = respondToText(value, { name: "menu" }, locale);
+      appendBot([
+        { kind: "aiText", text: t(locale, "fallbackNotice") },
+        ...fallback.messages,
+      ]);
+      setFlow(fallback.state);
+    } finally {
+      window.clearTimeout(timeout);
+      if (seq === requestSeq.current) {
+        abortRef.current = null;
+        setIsLoading(false);
+      }
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isLoading) return;
     const value = draft.trim();
     if (!value) return;
+
+    const history = buildHistory();
     setMessages((current) => [
       ...current,
       { id: nextId(), role: "user", text: value },
     ]);
     setDraft("");
-    const result = respondToText(value, flow, locale);
-    applyResult(result.messages, result.state, result.locale);
+
+    const smallTalk = localSmallTalkReply(value, locale);
+    if (smallTalk) {
+      appendBot([{ kind: "aiText", text: smallTalk }]);
+      setFlow({ name: "menu" });
+      return;
+    }
+
+    if (shouldUseLocalTextEngine(value)) {
+      const result = respondToText(value, flow, locale);
+      applyResult(result.messages, result.state, result.locale);
+      return;
+    }
+
+    setIsLoading(true);
+    await sendToAi(value, history);
   }
 
   function handleQuickReply(reply: QuickReply) {
+    if (isLoading) return;
     if (reply.action) handleAction(reply.action, reply.label);
   }
 
@@ -672,6 +871,19 @@ export function ChatAssistant() {
                 />
               ),
             )}
+            {isLoading ? (
+              <div className="jsd-chat-msg flex items-start gap-2" role="status">
+                <BotAvatar />
+                <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-md border border-ink/8 bg-white px-3.5 py-2.5 text-[12px] font-medium text-ink-soft shadow-[0_10px_24px_-18px_rgba(11,42,69,0.45)]">
+                  <span className="inline-flex items-center gap-1" aria-hidden="true">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cobalt" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cobalt [animation-delay:150ms]" />
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cobalt [animation-delay:300ms]" />
+                  </span>
+                  {t(locale, "thinkingLabel")}
+                </div>
+              </div>
+            ) : null}
           </div>
 
           <div className="shrink-0 border-t border-ink/10 bg-white/95 px-3 pb-2 pt-2.5 backdrop-blur">
@@ -729,14 +941,15 @@ export function ChatAssistant() {
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
                 placeholder={placeholder}
-                maxLength={300}
+                maxLength={500}
                 autoComplete="off"
-                className="h-10 min-w-0 flex-1 rounded-full border border-ink/12 bg-paper px-3.5 text-[12.5px] text-ink outline-none placeholder:text-ink-muted/70 focus:border-cobalt focus:ring-4 focus:ring-cobalt/10"
+                disabled={isLoading}
+                className="h-10 min-w-0 flex-1 rounded-full border border-ink/12 bg-paper px-3.5 text-[12.5px] text-ink outline-none placeholder:text-ink-muted/70 focus:border-cobalt focus:ring-4 focus:ring-cobalt/10 disabled:opacity-60"
               />
               <button
                 type="submit"
                 aria-label={t(locale, "sendLabel")}
-                disabled={!draft.trim()}
+                disabled={!draft.trim() || isLoading}
                 className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-cobalt text-white shadow-[0_12px_24px_-14px_rgba(14,90,150,0.9)] transition-all hover:bg-[#0a4a7d] disabled:cursor-not-allowed disabled:opacity-45"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
