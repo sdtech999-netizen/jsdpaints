@@ -1528,3 +1528,60 @@ select.ed-input {
     aspect-ratio: 4 / 3.35;
   }
 }
+
+/* Chat assistant --------------------------------------------------------- */
+.jsd-chat-panel {
+  animation: jsd-chat-panel-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: bottom right;
+}
+
+.jsd-chat-msg {
+  animation: jsd-chat-msg-in 0.22s ease-out both;
+}
+
+.jsd-chat-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(22, 115, 185, 0.28) transparent;
+}
+
+.jsd-chat-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.jsd-chat-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(22, 115, 185, 0.25);
+}
+
+.jsd-chat-ta {
+  font-family: var(--font-inter), "Noto Sans Tamil", "Nirmala UI", "Latha", "Segoe UI", sans-serif;
+}
+
+@keyframes jsd-chat-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes jsd-chat-msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jsd-chat-panel,
+  .jsd-chat-msg {
+    animation: none !important;
+  }
+}

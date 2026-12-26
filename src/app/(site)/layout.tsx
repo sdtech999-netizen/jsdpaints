@@ -2,6 +2,7 @@ import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { FloatingContact } from "@/components/layout/FloatingContact";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
+import { ChatAssistant } from "@/components/chatbot/ChatAssistant";
 import { ScrollReveal } from "@/components/ui/ScrollReveal";
 import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import { ConsentBanner } from "@/components/analytics/ConsentBanner";
@@ -79,6 +80,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <ScrollReveal />
       <Footer />
       <FloatingContact />
+      <ChatAssistant />
       <MobileActionBar />
       <ConsentBanner />
       <AnalyticsProvider />
