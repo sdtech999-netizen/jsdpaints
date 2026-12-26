@@ -518,7 +518,7 @@ export function matchLocalFaq(message: string, style: LangStyle): string | null 
     key = "warranty";
   } else if (/\b(coverage|drying\s*time|drying|how\s+much\s+area|per\s+litre|per\s+liter)\b|கவரேஜ்|உலரும்\s*நேரம்|உலர/i.test(text)) {
     key = "coverage";
-  } else if (/\b(price\s+list|final\s+price|prices?\s+final|indicative|price\s+date|rate\s+list)\b|விலைப்பட்டியல்|விலை.*இறுதி/i.test(text)) {
+  } else if (/\b(price\s+list|final\s+price|prices?\s+final|is\s+the\s+price\s+final|are\s+the\s+prices\s+final|price\s+date|rate\s+list)\b|விலைப்பட்டியல்|விலை.*இறுதி/i.test(text)) {
     key = "indicative_price";
   } else if (/\b(dealer|distributor|wholesale|reseller|dealership)\b|டீலர்|விநியோகஸ்தர்/i.test(text)) {
     key = "dealer";
