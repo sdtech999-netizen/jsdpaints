@@ -12,6 +12,7 @@ import {
   Newspaper,
   Package,
   Settings,
+  Trash2,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -24,6 +25,7 @@ const items: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/admin/pages", label: "Pages", icon: FileText },
   { href: "/admin/media", label: "Media Library", icon: Images },
   { href: "/admin/leads", label: "Leads", icon: Inbox },
+  { href: "/admin/data-deletion", label: "Data Deletion", icon: Trash2 },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 

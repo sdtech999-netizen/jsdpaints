@@ -32,8 +32,8 @@ export function ConsentBanner() {
       <p className="text-xs leading-relaxed text-ink-soft">
         We use cookies to measure visits and, if you agree, to show relevant advertising. Your enquiry
         forms and contact links work either way. See our{" "}
-        <Link href="/privacy-policy" className="font-semibold text-brand-700 underline">
-          privacy notice
+        <Link href="/privacy" className="font-semibold text-brand-700 underline">
+          Privacy Policy
         </Link>
         .
       </p>

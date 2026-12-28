@@ -5,7 +5,7 @@
  * invented quotes. Add an entry here only when the customer has given written
  * permission to publish their feedback, and include their real name and role.
  *
- * While this list is empty, the homepage shows a neutral "coming soon" panel.
+ * While this list is empty, the section is omitted from public pages.
  */
 export interface VerifiedTestimonial {
   quote: string;

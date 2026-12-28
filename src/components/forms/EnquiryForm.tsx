@@ -60,7 +60,7 @@ const FALLBACK_ERROR =
   "We could not save your enquiry right now. Please call or WhatsApp the JSD team to send it directly.";
 
 const PRIVACY_NOTE =
-  "We use these details only to respond to your enquiry. Read our privacy notice for details.";
+  "We use these details only to respond to your enquiry. Read our Privacy Policy at jsdpaints.com/privacy for details.";
 
 function makeSubmissionId(): string {
   if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {

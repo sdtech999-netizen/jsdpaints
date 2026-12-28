@@ -123,8 +123,18 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/privacy-policy" className="text-[13px] text-white/65">
-                  Privacy notice
+                <Link href="/privacy" className="text-[13px] text-white/65">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="text-[13px] text-white/65">
+                  Terms of Service
+                </Link>
+              </li>
+              <li>
+                <Link href="/data-deletion" className="text-[13px] text-white/65">
+                  Data Deletion
                 </Link>
               </li>
             </ul>

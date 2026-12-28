@@ -29,7 +29,7 @@ export function buildWebsiteKnowledge(): string {
       `Address: ${fullAddress}`,
       `Phones: ${site.phones.map((phone) => `${phone.display} (${phone.label})`).join(", ")}`,
       `WhatsApp: ${site.whatsapp.display}`,
-      `Email: ${site.email ?? "No verified company email is published."}`,
+      ...(site.email ? [`Email: ${site.email}`] : []),
       `Price list date: ${site.priceListDate}`,
       `Warranty: ${site.productWarranty}. Confirm product-wise coverage and conditions with the JSD team.`,
       `Website: ${site.url}`,
@@ -93,7 +93,7 @@ export function buildWebsiteKnowledge(): string {
   lines.push("\nWebsite FAQs:");
   lines.push(homeFaqs.map((faq) => `Q: ${faq.question}\nA: ${faq.answer}`).join("\n"));
 
-  lines.push("\nWebsite privacy notice: /privacy-policy");
+  lines.push("\nLegal pages: Privacy Policy /privacy | Terms of Service /terms | User Data Deletion /data-deletion");
   lines.push(
     "Important limits: The website does not publish product-wise coverage or drying times; refer to the pack label or request the current Technical Data Sheet from JSD. Do not invent specs, coverage, prices, delivery commitments or company details.",
   );
